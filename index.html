@@ -1,0 +1,3601 @@
+<!DOCTYPE html>
+<html lang="ja" class="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>大学受験 情報4択マスター</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&family=Noto+Sans+JP:wght@400;500;700;800&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
+  <style>
+    html, body {
+      height: 100dvh;
+      overflow: hidden;
+    }
+    body {
+      font-family: 'Inter', 'Noto Sans JP', sans-serif;
+      background-color: #030712;
+      background-image:
+        radial-gradient(circle at 50% 0%, rgba(6, 182, 212, 0.22) 0%, transparent 60%),
+        radial-gradient(circle at 85% 90%, rgba(16, 185, 129, 0.12) 0%, transparent 50%),
+        linear-gradient(to right, rgba(34, 211, 238, 0.08) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(34, 211, 238, 0.08) 1px, transparent 1px),
+        linear-gradient(to right, rgba(34, 211, 238, 0.03) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(34, 211, 238, 0.03) 1px, transparent 1px);
+      background-size: 100% 100%, 100% 100%, 64px 64px, 64px 64px, 16px 16px, 16px 16px;
+      color: #e2e8f0;
+      -webkit-tap-highlight-color: transparent;
+    }
+    /* モニター走査線（スキャンライン）エフェクト */
+    .scanlines {
+      background: repeating-linear-gradient(
+        to bottom,
+        transparent 0px,
+        transparent 2px,
+        rgba(0, 0, 0, 0.25) 3px,
+        rgba(0, 0, 0, 0.25) 4px
+      );
+    }
+    .font-mono-tech {
+      font-family: 'JetBrains Mono', monospace;
+    }
+    .code-block {
+      font-family: 'JetBrains Mono', monospace;
+      background-color: #010409;
+      color: #67e8f9;
+      padding: 0.55rem 0.85rem;
+      border-radius: 0.75rem;
+      font-size: 0.76rem;
+      line-height: 1.4;
+      max-height: 7rem;
+      overflow: auto;
+      margin-top: 0.4rem;
+      border: 1px solid rgba(34, 211, 238, 0.45);
+      box-shadow: inset 0 0 20px rgba(6, 182, 212, 0.14);
+      white-space: pre;
+    }
+    /* 情報端末コンソール風パネル */
+    .cyber-panel {
+      background: linear-gradient(180deg, rgba(10, 18, 36, 0.96) 0%, rgba(6, 11, 24, 0.97) 100%);
+      backdrop-filter: blur(12px);
+      border: 1px solid rgba(34, 211, 238, 0.4);
+      box-shadow:
+        0 12px 36px -4px rgba(0, 0, 0, 0.85),
+        0 0 24px -6px rgba(6, 182, 212, 0.22),
+        inset 0 1px 0 rgba(103, 232, 249, 0.25);
+    }
+    .cyber-glow-btn {
+      box-shadow: 0 0 22px -2px rgba(6, 182, 212, 0.5);
+    }
+    .cyber-glow-btn:hover {
+      box-shadow: 0 0 28px 0px rgba(34, 211, 238, 0.75);
+    }
+    .selected-glow {
+      box-shadow:
+        0 0 0 3px rgba(34, 211, 238, 0.35),
+        0 0 28px 3px rgba(34, 211, 238, 0.8);
+    }
+    /* 真円デジタルノードボタン */
+    .circle-btn {
+      aspect-ratio: 1 / 1;
+      border-radius: 9999px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      position: relative;
+      transition: all 0.18s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+    .circle-btn::after {
+      content: '';
+      position: absolute;
+      inset: 3px;
+      border-radius: 9999px;
+      border: 1px dashed rgba(6, 182, 212, 0.4);
+      pointer-events: none;
+    }
+    .circle-btn:active {
+      transform: scale(0.94);
+    }
+    /* 正五角形トポロジ配置用の頂点ノード制御 */
+    .pentagon-node {
+      position: absolute;
+      --node-scale: 1;
+      transform: translate(-50%, -50%) scale(var(--node-scale));
+    }
+    .pentagon-node:hover {
+      --node-scale: 1.05;
+    }
+    .pentagon-node:active {
+      --node-scale: 0.94;
+    }
+    .pentagon-node.is-selected {
+      --node-scale: 1.08;
+    }
+    .fade-in {
+      animation: fadeIn 0.24s ease-out forwards;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #030712;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #164e63;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #0891b2;
+    }
+  </style>
+</head>
+<body class="h-dvh overflow-hidden flex flex-col text-slate-100 selection:bg-cyan-500/30 selection:text-cyan-200 relative">
+
+  <!-- 背景デジタル装飾レイヤー（回路・バイナリ・スキャンライン） -->
+  <div class="pointer-events-none fixed inset-0 z-0 overflow-hidden">
+    <!-- スキャンライン -->
+    <div class="scanlines absolute inset-0 opacity-45"></div>
+    <!-- 背景回路SVG装飾 -->
+    <svg class="absolute inset-0 w-full h-full opacity-20" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <pattern id="circuit-pattern" width="160" height="160" patternUnits="userSpaceOnUse">
+          <path d="M 10 20 H 50 L 65 35 H 120" fill="none" stroke="#22d3ee" stroke-width="1"/>
+          <circle cx="10" cy="20" r="2.5" fill="#22d3ee"/>
+          <circle cx="120" cy="35" r="2.5" fill="none" stroke="#22d3ee" stroke-width="1.2"/>
+          <path d="M 150 110 H 105 L 90 125 H 35" fill="none" stroke="#38bdf8" stroke-width="1"/>
+          <circle cx="150" cy="110" r="2.5" fill="#38bdf8"/>
+          <circle cx="35" cy="125" r="2.5" fill="none" stroke="#38bdf8" stroke-width="1.2"/>
+          <path d="M 80 0 V 25 M 80 135 V 160" fill="none" stroke="#06b6d4" stroke-width="0.8" stroke-dasharray="3 3"/>
+        </pattern>
+      </defs>
+      <rect width="100%" height="100%" fill="url(#circuit-pattern)"/>
+    </svg>
+    <!-- 左右端のバイナリデータ装飾 -->
+    <div class="hidden md:flex flex-col justify-between h-full py-16 px-3 font-mono-tech text-[10px] text-cyan-500/25 select-none leading-tight">
+      <div>01001001<br>01001110<br>01000110<br>01001111</div>
+      <div>0x7F4A<br>0x9C10<br>0x00FF<br>0xA4E2</div>
+      <div>10110101<br>01101001<br>11001100<br>00110011</div>
+    </div>
+    <div class="hidden md:flex flex-col justify-between h-full py-16 px-3 font-mono-tech text-[10px] text-cyan-500/25 select-none leading-tight text-right absolute right-0 top-0">
+      <div>CPU:OK<br>MEM:64B<br>NET:TLS<br>ALG:O(n)</div>
+      <div>11100111<br>00011001<br>10101010<br>01010101</div>
+      <div>UTF-8<br>TCP/IP<br>IEEE754<br>SQL:DB</div>
+    </div>
+  </div>
+
+  <!-- 常設ヘッダー（システムコンソールバー） -->
+  <header class="shrink-0 z-30 bg-slate-950/95 backdrop-blur-md border-b border-cyan-400/40 shadow-[0_4px_20px_rgba(0,0,0,0.8)]">
+    <div class="max-w-3xl mx-auto px-3 sm:px-4 h-12 flex items-center justify-between">
+      <button id="header-home-logo" type="button" class="flex items-center gap-2 font-extrabold text-white hover:text-cyan-300 transition-colors text-sm sm:text-base tracking-tight">
+        <span class="w-8 h-8 rounded-full bg-cyan-400 text-slate-950 flex items-center justify-center text-sm shadow-[0_0_12px_rgba(34,211,238,0.7)] font-mono-tech font-black">&gt;_</span>
+        <span class="flex items-center gap-2">
+          <span>大学受験 情報4択</span>
+          <span class="hidden sm:inline-flex items-center gap-1 font-mono-tech text-[10px] px-2.5 py-0.5 rounded-full bg-cyan-950 text-cyan-300 border border-cyan-400/50 tracking-wider">
+            <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-ping"></span>
+            <span>INFO-I // OS</span>
+          </span>
+        </span>
+      </button>
+      <div class="flex items-center gap-2">
+        <span class="hidden sm:inline-block font-mono-tech text-[10px] text-cyan-400/80 mr-1">BIT_MODE: ON</span>
+        <button id="sound-toggle-btn" type="button" aria-label="効果音切り替え" title="効果音切り替え" class="w-8 h-8 rounded-full text-xs font-bold border-2 border-cyan-400 bg-cyan-50 hover:bg-white text-slate-950 shadow-[0_0_10px_rgba(34,211,238,0.4)] transition-all flex items-center justify-center">
+          <span id="sound-icon">🔊</span>
+          <span class="sr-only" id="sound-label">SFX:ON</span>
+        </button>
+        <button id="header-home-btn" type="button" aria-label="ホームへ戻る" title="ホームへ戻る" class="group relative h-8 px-3 rounded-full text-xs font-extrabold border border-cyan-400/80 bg-gradient-to-r from-slate-900 via-cyan-950 to-slate-900 hover:from-cyan-400 hover:to-blue-500 text-cyan-300 hover:text-slate-950 shadow-[0_0_14px_rgba(34,211,238,0.45)] hover:shadow-[0_0_22px_rgba(34,211,238,0.85)] transition-all duration-200 flex items-center gap-1.5 active:scale-95">
+          <svg class="w-3.5 h-3.5 transition-transform duration-200 group-hover:scale-110" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M3 10.5L12 3l9 7.5" />
+            <path d="M5 9.5V19a1 1 0 0 0 1 1h4v-5h4v5h4a1 1 0 0 0 1-1V9.5" />
+          </svg>
+          <span class="font-mono-tech text-[11px] tracking-wider">HOME</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- メインコンテンツコンテナ（1画面フィット） -->
+  <main id="app-container" class="relative z-10 flex-1 min-h-0 overflow-hidden w-full max-w-3xl mx-auto px-3 sm:px-4 py-2 sm:py-3 flex flex-col justify-center">
+
+    <!-- ==================== 画面1：最初の画面（分野選択・正五角形配置） ==================== -->
+    <section id="screen-home" class="fade-in h-full flex flex-col justify-evenly items-center">
+      <div class="text-center">
+        <h1 class="text-lg sm:text-2xl font-extrabold text-white tracking-tight drop-shadow-[0_0_10px_rgba(34,211,238,0.35)]">大学受験 情報4択マスター</h1>
+      </div>
+
+      <!-- 分野選択パネル -->
+      <div class="cyber-panel w-full rounded-3xl overflow-hidden">
+        <!-- パネル上辺装飾バー -->
+        <div class="bg-slate-950/90 border-b border-cyan-500/30 px-4 py-2 flex items-center">
+          <div class="flex items-center gap-1.5">
+            <span class="w-2.5 h-2.5 rounded-full bg-rose-500/80"></span>
+            <span class="w-2.5 h-2.5 rounded-full bg-amber-400/80"></span>
+            <span class="w-2.5 h-2.5 rounded-full bg-emerald-400/80"></span>
+          </div>
+        </div>
+
+        <div class="p-2 sm:p-3 flex justify-center items-center">
+          <div id="category-grid" class="relative w-full h-[335px] sm:h-[405px] mx-auto select-none">
+            <!-- JSで正五角形の頂点に真円分野ボタンと五角形ラインを動的生成 -->
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 画面2：次の画面（難易度・制限時間・問題数選択） ==================== -->
+    <section id="screen-settings" class="hidden fade-in h-full flex flex-col justify-evenly items-center">
+      <div class="text-center space-y-0.5">
+        <div class="inline-flex items-center gap-1.5 px-3 py-0.5 rounded-full bg-slate-950 text-emerald-300 font-mono-tech text-[10px] sm:text-xs font-bold tracking-wider border border-emerald-400/50 shadow-[0_0_12px_rgba(16,185,129,0.2)]">
+          <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span>
+          <span>STEP 02 // CONFIG_PARAMETERS</span>
+        </div>
+        <h2 class="text-base sm:text-xl font-extrabold text-white">システム出題パラメータ設定</h2>
+      </div>
+
+      <div class="cyber-panel w-full rounded-3xl overflow-hidden">
+        <!-- ターミナル上辺バー -->
+        <div class="bg-slate-950/90 border-b border-cyan-500/30 px-3.5 py-1.5 flex items-center justify-between gap-2">
+          <div id="selected-condition-badge" class="inline-flex items-center gap-1.5 font-mono-tech text-cyan-300 font-extrabold text-[11px] sm:text-xs truncate">
+            <!-- JSで挿入 -->
+          </div>
+          <div class="shrink-0 bg-cyan-950/80 border border-cyan-500/40 px-2.5 py-0.5 rounded-full">
+            <span class="font-mono-tech text-[10px] font-bold text-slate-300 mr-1">POOL:</span>
+            <span id="available-count-text" class="font-mono-tech text-xs font-extrabold text-cyan-300">48問</span>
+          </div>
+        </div>
+
+        <div class="p-2.5 sm:p-3.5 space-y-2 sm:space-y-3">
+          <!-- 1. 難易度選択 -->
+          <div class="space-y-1">
+            <div class="flex items-center justify-between px-1">
+              <h3 class="text-xs sm:text-sm font-extrabold text-white flex items-center gap-1.5">
+                <span class="font-mono-tech text-cyan-400 text-xs">[01]</span>
+                <span>難易度レベル</span>
+              </h3>
+              <span class="font-mono-tech text-[10px] text-cyan-400/75">LEVEL_SELECT</span>
+            </div>
+            <div id="difficulty-grid" class="flex flex-wrap justify-center gap-2 sm:gap-3.5">
+              <!-- JSで真円の難易度ボタンを動的生成 -->
+            </div>
+          </div>
+
+          <!-- 2. 制限時間の有無 & 3. 問題数 -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 sm:gap-4 pt-1.5 border-t border-cyan-500/20">
+            <!-- 制限時間の有無 -->
+            <div class="space-y-1">
+              <div class="flex items-center justify-between px-1">
+                <h3 class="text-xs sm:text-sm font-extrabold text-white flex items-center gap-1.5">
+                  <span class="font-mono-tech text-cyan-400 text-xs">[02]</span>
+                  <span>制限時間の有無</span>
+                </h3>
+                <span class="font-mono-tech text-[10px] text-cyan-400/75">SYS_CLOCK</span>
+              </div>
+              <div id="timer-grid" class="flex justify-center gap-4 sm:gap-5">
+                <!-- JSで真円の制限時間ボタンを動的生成 -->
+              </div>
+            </div>
+
+            <!-- 問題数 -->
+            <div class="space-y-1">
+              <div class="flex items-center justify-between px-1">
+                <h3 class="text-xs sm:text-sm font-extrabold text-white flex items-center gap-1.5">
+                  <span class="font-mono-tech text-cyan-400 text-xs">[03]</span>
+                  <span>出題数</span>
+                </h3>
+                <span class="font-mono-tech text-[10px] text-cyan-400/75">LOOP_CNT</span>
+              </div>
+              <div id="count-grid" class="flex justify-center gap-2 sm:gap-2.5">
+                <!-- JSで真円の問題数ボタンを動的生成 -->
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 下部ボタン（両方とも大きめの真円） -->
+      <div class="flex items-center justify-center gap-6 sm:gap-10">
+        <button id="back-to-home-btn" type="button" class="circle-btn w-[72px] h-[72px] sm:w-[88px] sm:h-[88px] bg-cyan-50 hover:bg-white border-[3px] border-cyan-400 text-slate-950 font-extrabold shadow-[0_6px_18px_rgba(0,0,0,0.75)] hover:scale-105">
+          <span class="text-base sm:text-lg leading-none">←</span>
+          <span class="text-xs sm:text-sm font-black mt-0.5">戻る</span>
+          <span class="font-mono-tech text-[8px] sm:text-[9px] font-bold text-slate-600">BACK</span>
+        </button>
+        <button id="start-quiz-btn" type="button" class="circle-btn w-[88px] h-[88px] sm:w-[108px] sm:h-[108px] bg-gradient-to-br from-emerald-300 via-emerald-400 to-teal-500 hover:from-emerald-200 hover:to-teal-400 border-4 border-white text-slate-950 font-extrabold shadow-[0_0_28px_rgba(16,185,129,0.8)] hover:scale-105">
+          <span class="text-xl sm:text-2xl leading-none">🚀</span>
+          <span class="text-xs sm:text-sm font-black leading-tight mt-0.5">クイズ<br>スタート</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- ==================== 画面3：クイズプレイ画面 ==================== -->
+    <section id="screen-quiz" class="hidden fade-in h-full flex flex-col justify-between py-0.5 gap-2">
+      <!-- 上部統合ステータス＆タイマーバー -->
+      <div class="cyber-panel shrink-0 px-3 py-2 rounded-2xl space-y-1.5">
+        <div class="flex flex-wrap items-center justify-between gap-1.5">
+          <div class="flex items-center gap-1.5">
+            <span id="quiz-diff-badge" class="px-2 py-0.5 rounded-full text-[11px] font-extrabold bg-cyan-500/20 text-cyan-300 border border-cyan-400/50">初級</span>
+            <span id="quiz-cat-badge" class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-slate-900 text-cyan-100 border border-cyan-500/30 truncate max-w-[140px] sm:max-w-none">プログラミング</span>
+          </div>
+          <div class="flex items-center gap-2 sm:gap-3 text-[11px] sm:text-xs font-extrabold">
+            <span id="quiz-progress" class="font-mono-tech text-slate-200">Q.01 / 10</span>
+            <span id="quiz-streak" class="text-amber-300 bg-amber-950/80 px-2 py-0.5 rounded-full border border-amber-500/50">0 連続</span>
+            <span id="quiz-score" class="font-mono-tech text-cyan-300">SCORE 0</span>
+          </div>
+        </div>
+        <!-- タイマーバー -->
+        <div id="timer-container">
+          <div id="timer-active-view" class="flex items-center gap-2">
+            <span class="text-[10px] font-bold text-cyan-400 font-mono-tech shrink-0">⏱ CLOCK</span>
+            <div class="flex-1 h-2 bg-slate-950 rounded-full overflow-hidden border border-cyan-500/30">
+              <div id="timer-bar" class="h-full bg-gradient-to-r from-cyan-400 to-blue-500 transition-all duration-75 ease-linear" style="width: 100%;"></div>
+            </div>
+            <span id="timer-seconds-text" class="font-mono-tech text-xs font-extrabold text-cyan-300 shrink-0 w-10 text-right">15.0s</span>
+          </div>
+          <div id="timer-unlimited-view" class="hidden text-center font-mono-tech text-[11px] font-bold text-cyan-300/80">
+            📖 TIMER_MODE: UNLIMITED
+          </div>
+        </div>
+      </div>
+
+      <!-- 問題＆選択肢エリア（画面高さが狭い端末でも下部ボタンがはみ出さないよう内部スクロール対応） -->
+      <div class="flex-1 min-h-0 overflow-y-auto flex flex-col justify-between gap-2 pr-0.5">
+        <!-- 問題カード（暗い背景に対してくっきり浮かび上がる高コントラスト設計） -->
+        <div class="shrink-0 bg-slate-50/95 border-2 border-cyan-400 shadow-[0_8px_28px_rgba(0,0,0,0.85)] p-3.5 sm:p-4 rounded-2xl space-y-1.5">
+          <div class="flex items-center justify-between">
+            <span id="question-tag" class="font-mono-tech text-[10px] sm:text-xs font-extrabold text-cyan-300 bg-slate-900 border border-cyan-400/60 px-2.5 py-0.5 rounded-full">#初級 / プログラミング</span>
+            <span class="font-mono-tech text-[10px] font-bold text-slate-500">QUERY_EXEC // 4-BIT</span>
+          </div>
+          <div id="question-text" class="text-sm sm:text-base font-extrabold text-slate-950 leading-relaxed">
+            <!-- 問題文 -->
+          </div>
+          <div id="question-code-wrapper" class="hidden">
+            <pre id="question-code" class="code-block"></pre>
+          </div>
+        </div>
+
+        <!-- 4択ボタン -->
+        <div id="choices-container" class="flex-1 min-h-0 flex flex-col justify-center gap-2 sm:gap-2.5">
+          <!-- 選択肢ボタン4つ -->
+        </div>
+      </div>
+
+      <!-- 解答直後のフィードバックエリア（問題・選択肢と統一した明るい高コントラスト配色） -->
+      <div id="feedback-area" class="hidden shrink-0 fade-in bg-slate-50/95 p-3 sm:p-3.5 rounded-2xl shadow-[0_8px_28px_rgba(0,0,0,0.85)] border-2 space-y-2">
+        <div class="flex items-center justify-between flex-wrap gap-1">
+          <div id="feedback-title" class="text-sm sm:text-base font-extrabold flex items-center gap-2">
+            <!-- 〇 正解！ +150 pt / ✕ 不正解... -->
+          </div>
+          <span id="feedback-bonus-detail" class="font-mono-tech text-[10px] font-extrabold text-cyan-800"></span>
+        </div>
+        <div class="bg-cyan-50 px-3 py-2 rounded-xl border border-cyan-400 text-xs text-slate-950 font-semibold leading-relaxed max-h-16 overflow-y-auto">
+          <span class="font-black text-cyan-800 mr-1">💡 解説:</span>
+          <span id="feedback-explanation"></span>
+        </div>
+        <button id="next-question-btn" type="button" class="w-full py-2.5 rounded-full bg-gradient-to-r from-cyan-400 to-blue-500 hover:from-cyan-300 hover:to-blue-400 text-slate-950 font-extrabold text-xs sm:text-sm cyber-glow-btn transition-all flex items-center justify-center gap-1.5">
+          <span id="next-question-btn-text">次の問題へ</span>
+          <span>➔</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- ==================== 画面4：リザルト画面 ==================== -->
+    <section id="screen-result" class="hidden fade-in h-full flex flex-col justify-between gap-2.5 py-0.5">
+      <div class="cyber-panel shrink-0 p-3.5 sm:p-4 rounded-3xl text-center space-y-2.5">
+        <div class="flex items-center justify-center gap-4">
+          <!-- ランクエンブレム -->
+          <div id="result-rank-badge" class="w-16 h-16 sm:w-20 sm:h-20 shrink-0 rounded-2xl flex flex-col items-center justify-center shadow-lg border-2">
+            <span class="font-mono-tech text-[9px] font-extrabold tracking-widest opacity-85">RANK</span>
+            <span id="result-rank-letter" class="text-3xl sm:text-4xl font-black leading-none">S</span>
+          </div>
+          <div class="text-left space-y-0.5">
+            <p class="font-mono-tech text-[10px] font-extrabold tracking-widest text-cyan-400 uppercase">DIAGNOSTIC_REPORT</p>
+            <h2 class="text-base sm:text-xl font-extrabold text-white">システム診断・学習結果</h2>
+            <p id="result-rank-comment" class="text-xs font-bold text-slate-300">素晴らしい！合格圏内の実力です！</p>
+          </div>
+        </div>
+
+        <!-- 3つのスコア指標カード -->
+        <div class="grid grid-cols-3 gap-2">
+          <div class="bg-slate-950/85 py-2 px-2 rounded-xl border border-slate-800">
+            <p class="text-[10px] font-bold text-slate-400">総合スコア</p>
+            <p id="result-total-score" class="font-mono-tech text-base sm:text-xl font-black text-cyan-400">1800</p>
+          </div>
+          <div class="bg-slate-950/85 py-2 px-2 rounded-xl border border-slate-800">
+            <p class="text-[10px] font-bold text-slate-400">正答数 / 正答率</p>
+            <p id="result-accuracy" class="font-mono-tech text-xs sm:text-base font-black text-white mt-0.5">10/10 (100%)</p>
+          </div>
+          <div class="bg-slate-950/85 py-2 px-2 rounded-xl border border-slate-800">
+            <p class="text-[10px] font-bold text-slate-400">最大連続正解</p>
+            <p id="result-max-streak" class="font-mono-tech text-base sm:text-xl font-black text-amber-400">10</p>
+          </div>
+        </div>
+
+        <!-- アクションボタン -->
+        <div class="grid grid-cols-3 gap-2">
+          <button id="retry-same-btn" type="button" class="py-2 px-2 rounded-full bg-gradient-to-r from-cyan-500 to-blue-600 hover:from-cyan-400 hover:to-blue-500 text-slate-950 font-extrabold text-xs shadow-sm transition-all flex items-center justify-center gap-1">
+            <span>🔄</span>
+            <span>もう一度</span>
+          </button>
+          <button id="back-to-settings-btn" type="button" class="py-2 px-2 rounded-full bg-slate-900 hover:bg-slate-800 border border-slate-700 text-slate-200 font-extrabold text-xs transition-all flex items-center justify-center gap-1">
+            <span>⚙️</span>
+            <span>設定変更</span>
+          </button>
+          <button id="result-home-btn" type="button" class="py-2 px-2 rounded-full bg-slate-900 hover:bg-slate-800 border border-slate-700 text-slate-200 font-extrabold text-xs transition-all flex items-center justify-center gap-1">
+            <span>🏠</span>
+            <span>ホーム</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- 間違えた問題だけ復習するボタン -->
+      <div id="review-wrong-wrapper" class="hidden shrink-0">
+        <button id="review-wrong-btn" type="button" class="w-full py-2.5 rounded-full bg-rose-600/90 hover:bg-rose-500 border border-rose-400/50 text-white font-extrabold text-xs sm:text-sm shadow-[0_0_16px_rgba(244,63,94,0.3)] transition-all flex items-center justify-center gap-1.5">
+          <span>❌</span>
+          <span id="review-wrong-btn-text">間違えた問題だけ復習する（全3問）</span>
+        </button>
+      </div>
+
+      <!-- 今回の解答一覧（リスト内のみスクロール） -->
+      <div class="cyber-panel flex-1 min-h-0 p-3 sm:p-4 rounded-3xl flex flex-col">
+        <div class="shrink-0 pb-1.5">
+          <h3 class="text-xs sm:text-sm font-extrabold text-white">今回の解答一覧（タップで解説を表示）</h3>
+        </div>
+        <div id="result-list" class="flex-1 min-h-0 overflow-y-auto divide-y divide-slate-800/80 pr-1">
+          <!-- JSで一覧生成 -->
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 画面5：解答解説・復習画面 ==================== -->
+    <section id="screen-review" class="hidden fade-in h-full flex flex-col justify-between gap-2 py-0.5">
+      <!-- 上部バー -->
+      <div class="cyber-panel shrink-0 px-3.5 py-2 rounded-2xl flex items-center justify-between">
+        <h2 id="review-header-title" class="text-xs sm:text-sm font-extrabold text-white">解答解説 1 / 10</h2>
+        <button id="back-to-result-btn" type="button" class="px-3 py-1 rounded-full bg-slate-800 hover:bg-slate-700 border border-slate-600 text-slate-200 font-bold text-xs transition-colors">
+          結果に戻る
+        </button>
+      </div>
+
+      <!-- 問題と選択肢・解説カード（問題・選択肢と同じ明るい高コントラスト配色） -->
+      <div class="bg-slate-50/95 border-2 border-cyan-400 shadow-[0_8px_28px_rgba(0,0,0,0.85)] flex-1 min-h-0 overflow-y-auto p-3.5 sm:p-4 rounded-2xl space-y-2.5">
+        <div class="flex items-center justify-between">
+          <span id="review-tag" class="font-mono-tech text-[11px] font-extrabold text-cyan-300 bg-slate-900 border border-cyan-400/60 px-2.5 py-0.5 rounded-full">#初級 / プログラミング</span>
+          <span class="font-mono-tech text-[10px] font-bold text-slate-500">REVIEW_LOG</span>
+        </div>
+        <div id="review-question-text" class="text-xs sm:text-sm font-extrabold text-slate-950 leading-snug"></div>
+        <div id="review-code-wrapper" class="hidden">
+          <pre id="review-code" class="code-block"></pre>
+        </div>
+
+        <!-- 選択肢一覧（読み取り専用表示） -->
+        <div id="review-choices-list" class="space-y-1.5">
+          <!-- JSで生成 -->
+        </div>
+
+        <!-- 比較ボックス -->
+        <div class="grid grid-cols-2 gap-2 pt-1">
+          <div id="review-user-box" class="p-2.5 rounded-xl border-2">
+            <p id="review-user-label" class="text-[10px] font-extrabold mb-0.5">❌ あなたの解答</p>
+            <p id="review-user-answer" class="text-xs font-extrabold"></p>
+          </div>
+          <div class="p-2.5 rounded-xl border-2 border-emerald-500 bg-emerald-100 text-emerald-950">
+            <p class="text-[10px] font-extrabold text-emerald-800 mb-0.5">⭕ 正解</p>
+            <p id="review-correct-answer" class="text-xs font-extrabold text-slate-950"></p>
+          </div>
+        </div>
+
+        <!-- 詳しい解説ボックス -->
+        <div class="bg-cyan-50 p-3 rounded-xl border-2 border-cyan-400 space-y-1">
+          <h3 class="text-xs font-black text-cyan-800 flex items-center gap-1">
+            <span>💡</span>
+            <span>詳しい解説</span>
+          </h3>
+          <p id="review-explanation" class="text-xs sm:text-sm font-semibold text-slate-950 leading-relaxed"></p>
+        </div>
+      </div>
+
+      <!-- 下部ナビゲーション -->
+      <div class="shrink-0 grid grid-cols-2 gap-2.5">
+        <button id="review-prev-btn" type="button" class="py-2.5 rounded-full bg-slate-900 hover:bg-slate-800 disabled:opacity-40 disabled:pointer-events-none border border-slate-700 text-slate-200 font-extrabold text-xs sm:text-sm transition-all flex items-center justify-center gap-1">
+          <span>◀</span>
+          <span>前の問題</span>
+        </button>
+        <button id="review-next-btn" type="button" class="py-2.5 rounded-full bg-gradient-to-r from-cyan-500 to-blue-600 hover:from-cyan-400 hover:to-blue-500 disabled:opacity-40 disabled:pointer-events-none text-slate-950 font-extrabold text-xs sm:text-sm transition-all flex items-center justify-center gap-1">
+          <span>次の問題</span>
+          <span>▶</span>
+        </button>
+      </div>
+    </section>
+
+  </main>
+
+  <script>
+    // =========================================================================
+    // 1. 分野・難易度・問題数マスターデータ定義
+    // =========================================================================
+    const CATEGORIES = [
+      { id: 'all', name: '全分野', icon: '🌐', code: 'ALL' },
+      { id: 'society', name: '情報社会と法規', icon: '⚖️', code: 'SEC' },
+      { id: 'design', name: '情報デザインと表現', icon: '🎨', code: 'DSN' },
+      { id: 'programming', name: 'コンピュータとプログラム', icon: '💻', code: 'PRG' },
+      { id: 'network', name: 'ネットワークとデータ', icon: '📡', code: 'NET' }
+    ];
+
+    const DIFFICULTIES = [
+      { id: '初級', name: '初級', icon: '🌱', code: 'LV.1' },
+      { id: '中級', name: '中級', icon: '📘', code: 'LV.2' },
+      { id: '上級', name: '上級', icon: '🔥', code: 'LV.3' },
+      { id: '鬼', name: '鬼', icon: '👹', code: 'LV.4' },
+      { id: 'ミックス', name: 'ミックス', icon: '🎯', code: 'MIX' }
+    ];
+
+    const QUESTION_COUNTS = [5, 10, 15, 20];
+
+    // =========================================================================
+    // 2. 大学受験 情報Ⅰ 4択問題データベース（全320問：各分野80問・各難易度20問）
+    // =========================================================================
+    const QUESTIONS = [
+      // --- 情報社会と法規 (society) ---
+      {
+        category: 'society', difficulty: '初級',
+        q: '著作権法において、小説・音楽・プログラムなどの著作物を創作した瞬間に自動的に発生する権利はどれか。',
+        choices: ['著作権（無方式主義）', '特許権', '実用新案権', '商標権'],
+        answer: 0,
+        exp: '著作権は出願や登録などの手続きを一切必要とせず、著作物を創作した時点で自動的に発生します（無方式主義）。産業財産権（特許権など）は出願・登録が必要です。'
+      },
+      {
+        category: 'society', difficulty: '初級',
+        q: '不正アクセス禁止法において禁止されている行為として、最も適切なものはどれか。',
+        choices: ['他人のIDとパスワードを無断で入力してログインする', '自分のSNSアカウントのパスワードを変更する', '公開されているWebサイトをブラウザで閲覧する', '自宅のWi-Fiルーターに自分のスマホを接続する'],
+        answer: 0,
+        exp: '他人の識別符号（ID・パスワード）を無断で使用してアクセス制御機能のあるコンピュータに侵入する行為や、他人のパスワードを無断で第三者に提供する行為は不正アクセス禁止法違反となります。'
+      },
+      {
+        category: 'society', difficulty: '初級',
+        q: '個人情報の保護に関する法律（個人情報保護法）において、単体で「個人情報」に該当するものはどれか。',
+        choices: ['氏名と生年月日の組み合わせ', '特定の個人に結びつかない年齢層のデータ', '企業の資本金と従業員数', 'ある地域の平均気温データ'],
+        answer: 0,
+        exp: '生存する個人に関する情報であって、氏名・生年月日その他の記述により特定の個人を識別できるものが個人情報に該当します。'
+      },
+      {
+        category: 'society', difficulty: '初級',
+        q: 'デジタルデバイド（情報格差）の解消と密接に関わる、年齢や障害の有無にかかわらず誰もが情報やサービスを利用しやすい設計の考え方を何というか。',
+        choices: ['アクセシビリティ（ユニバーサルデザイン）', 'アフォーダンス', 'トレーサビリティ', 'リテラシー'],
+        answer: 0,
+        exp: '高齢者や視覚・聴覚に障害のある人を含め、すべての人が支障なく情報やWebサイトを利用できる度合い・設計思想を「アクセシビリティ」といいます。'
+      },
+      {
+        category: 'society', difficulty: '初級',
+        q: '実在する銀行や宅配業者などを装ったメールやSMSを送り、偽のWebサイトへ誘導してID・パスワードやクレジットカード情報を盗み取る手口を何というか。',
+        choices: ['フィッシング詐欺', 'ランサムウェア', 'SQLインジェクション', 'ゼロデイ攻撃'],
+        answer: 0,
+        exp: '有名企業や金融機関を装って偽サイトに誘導し、個人情報を詐取する手口をフィッシング（Phishing）詐欺といいます。'
+      },
+      {
+        category: 'society', difficulty: '初級',
+        q: 'ネットワークへの技術的な侵入ではなく、電話でシステム管理者を装ってパスワードを聞き出したり、背後から画面を覗き見たりするアナログな情報窃取手法を何というか。',
+        choices: ['ソーシャルエンジニアリング', 'ブルートフォース攻撃', 'DoS攻撃', 'クロスサイトスクリプティング'],
+        answer: 0,
+        exp: '人間の心理的な隙や不注意を突いて機密情報を盗み出す手法（ショルダーハッキング、トラッシング、なりすまし電話など）をソーシャルエンジニアリングといいます。'
+      },
+      {
+        category: 'society', difficulty: '初級',
+        q: 'SNSなどで拡散されている情報の真偽を確かめるために、公的機関の発表や複数の信頼できる報道機関の情報を照らし合わせて確認する行為を何というか。',
+        choices: ['ファクトチェック（クロスチェック）', 'エコーチェンバー', 'フィルターバブル', 'デジタルタトゥー'],
+        answer: 0,
+        exp: '一次情報や複数の信頼できる情報源と照合して事実関係を確認することをファクトチェック（またはクロスチェック）といいます。'
+      },
+      {
+        category: 'society', difficulty: '中級',
+        q: 'クリエイティブ・コモンズ・ライセンス（CCライセンス）の条件記号「NC」が表す意味はどれか。',
+        choices: ['非営利（営利目的での利用不可）', '改変禁止（元のまま利用）', '表示（原作者のクレジット表示）', '継承（同じライセンスで公開）'],
+        answer: 0,
+        exp: 'CCライセンスの4つの条件は、BY（表示）、NC（非営利：Non-Commercial）、ND（改変禁止：No Derivatives）、SA（継承：Share Alike）です。'
+      },
+      {
+        category: 'society', difficulty: '中級',
+        q: 'マイナンバー（個人番号）や運転免許証番号のように、本人の同意なく他人に知られることで個人の権利利益を害するおそれがある番号・符号を何というか。',
+        choices: ['個人識別符号', '要配慮個人情報', '匿名加工情報', '仮名加工情報'],
+        answer: 0,
+        exp: '指紋・顔認証データや旅券番号・マイナンバーなど、それ単体で特定の個人を識別できる文字・番号・記号・符号は「個人識別符号」として個人情報に含まれます。'
+      },
+      {
+        category: 'society', difficulty: '中級',
+        q: 'システム開発やWebサービスにおいて、認証の3要素のうち「生体情報（バイオメトリクス）」に分類されるものはどれか。',
+        choices: ['指紋や虹彩のパターン', 'ICカードやワンタイムパスワード生成器', '暗証番号や秘密の質問の答え', 'SMSに届く4桁の確認コード'],
+        answer: 0,
+        exp: '認証の3要素は「知識情報（パスワード等）」「所持情報（ICカード・スマホ等）」「生体情報（指紋・静脈・顔・虹彩等）」です。'
+      },
+      {
+        category: 'society', difficulty: '中級',
+        q: '特許庁への出願・登録によって保護される「産業財産権」の4つの権利の正しい組み合わせはどれか。',
+        choices: ['特許権・実用新案権・意匠権・商標権', '著作権・特許権・意匠権・肖像権', '特許権・著作権・実用新案権・育成者権', '商標権・パブリシティ権・意匠権・回路配置利用権'],
+        answer: 0,
+        exp: '産業財産権は「特許権（高度な発明）」「実用新案権（物品の形状等の考案）」「意匠権（物品等のデザイン）」「商標権（商品・サービスのマークやネーミング）」の4つです。'
+      },
+      {
+        category: 'society', difficulty: '中級',
+        q: '著作権法における「著作者人格権（公表権・氏名表示権・同一性保持権）」の特徴として、正しいものはどれか。',
+        choices: ['著作者の一身に専属する権利であり、他人に譲渡したり相続したりすることはできない', '著作財産権と同様に、契約によって第三者へ自由に譲渡することができる', '創作後50年が経過すると消滅し、誰でも自由に内容を改変できる', '法人著作の場合でも、実際に作成した社員個人に必ず帰属する'],
+        answer: 0,
+        exp: '著作財産権（複製権や公衆送信権など）は譲渡可能ですが、著作者の名誉や声望を守る「著作者人格権」は一身専属性を有し、譲渡・相続はできません。'
+      },
+      {
+        category: 'society', difficulty: '中級',
+        q: 'オープンソースソフトウェア（OSS）のライセンスの一つである「GPL（GNU General Public License）」の最大の特徴（コピーレフト）はどれか。',
+        choices: ['ソースコードの改変や再配布は自由だが、派生物を公開する際も同じGPLライセンスを継承しなければならない', 'ソースコードは公開されているが、商用利用や改変は一切禁止されている', '著作権を完全に放棄しているため、公開時にライセンス表示をする必要はない', '一定期間無料で試用できるが、継続利用にはライセンス料の支払いが必要である'],
+        answer: 0,
+        exp: 'GPLには「コピーレフト」と呼ばれる規定があり、GPLのソフトウェアを組み込んだり改変したりして再配布する場合、その派生物にも同じGPLを適用しソースコードを開示する義務が生じます。'
+      },
+      {
+        category: 'society', difficulty: '中級',
+        q: '検索エンジンやSNSのアルゴリズムが利用者の閲覧履歴や好みを学習し、利用者が望む情報ばかりを優先的に表示することで、異なる意見から隔離されてしまう現象を何というか。',
+        choices: ['フィルターバブル', 'デジタルデバイド', '情報爆発', 'サイバーカスケード'],
+        answer: 0,
+        exp: 'アルゴリズムによって自分の見たい情報だけの「泡（バブル）」に包まれ、反対意見や多様な視点に触れにくくなる現象をフィルターバブルといいます。'
+      },
+      {
+        category: 'society', difficulty: '上級',
+        q: '著作権法第35条（学校その他の教育機関における複製等）に関する記述として、適切なものはどれか。',
+        choices: ['授業の過程で使用するためであれば、必要と認められる限度内で教員や児童生徒が著作物を複製・公衆送信できる', '学校の文化祭で入場料を徴収して市販映画を上映する場合でも無許諾で行える', '市販の問題集やドリルをクラス全員分コピーして配布することは原則認められる', '教育目的であれば、著作者の氏名や出典を明示する必要は一切ない'],
+        answer: 0,
+        exp: '授業の過程における利用は第35条で認められていますが、市販ドリル等の購入を代替するような複製（著作権者の利益を不当に害する場合）は認められず、慣行がある場合は出所の明示が必要です。'
+      },
+      {
+        category: 'society', difficulty: '上級',
+        q: 'インターネット上の誹謗中傷対策として改正されたプロバイダ責任制限法により創設された手続きはどれか。',
+        choices: ['発信者情報開示命令の申立て（非訟手続）', '著作権の保護期間を死後70年に延長する制度', 'Cookieの利用を全面禁止する規制', 'AI学習データの事前届出制'],
+        answer: 0,
+        exp: '改正プロバイダ責任制限法により、SNS運営事業者と通信事業者の双方に対する開示請求を1つの裁判手続で迅速に行える「発信者情報開示命令」制度が創設されました。'
+      },
+      {
+        category: 'society', difficulty: '上級',
+        q: '個人情報保護法における「匿名加工情報」と「仮名加工情報」の違いに関する記述として、正しいものはどれか。',
+        choices: ['匿名加工情報は特定の個人を識別できないように加工され復元もできない情報であり、所定のルールのもと本人同意なく第三者提供が可能である', '仮名加工情報は他の情報と照合しても個人を識別できないため、本人の同意なく自由に第三者へ販売できる', '匿名加工情報は社内でのデータ分析に限定されており、第三者への提供は一切禁止されている', '仮名加工情報は氏名のみを削除すれば作成でき、安全管理措置を講じる必要はない'],
+        answer: 0,
+        exp: '匿名加工情報は復元不可能なレベルまで加工することで本人の同意なく第三者提供（ビッグデータ利活用等）が可能ですが、仮名加工情報は他の情報と照合すれば識別できる状態のため、原則として第三者提供は禁止され内部分析に限定されます。'
+      },
+      {
+        category: 'society', difficulty: '上級',
+        q: '企業や組織内において、マルウェア感染や不正アクセスなどのセキュリティインシデントが発生した際に、原因調査・被害拡大防止・復旧対応を行う専門組織を何というか。',
+        choices: ['CSIRT（シーサート）', 'ISDN', 'DHCP', 'BIOS'],
+        answer: 0,
+        exp: 'CSIRT（Computer Security Incident Response Team）は、組織内のセキュリティインシデントの監視・初動対応・再発防止を担う専門チームです。'
+      },
+      {
+        category: 'society', difficulty: '上級',
+        q: '広告・宣伝を目的とした電子メール（特定電子メール）の送信に関する法規制（オプトイン方式）として、正しいものはどれか。',
+        choices: ['原則として、あらかじめ受信者から送信の同意（承諾）を得た場合でなければ広告・宣伝メールを送信してはならない', '最初は無断で送信してもよいが、受信者から拒否の連絡があった場合のみ送信を停止すればよい', '送信者の氏名や連絡先（受信拒否の通知先）をメール本文に記載する義務はない', 'SMS（ショートメッセージサービス）は特定電子メール法の規制対象外である'],
+        answer: 0,
+        exp: '特定電子メール法では原則「オプトイン方式（事前承諾制）」が採用されており、事前同意のない広告宣伝メール（スパムメール）の送信や、送信者情報・オプトアウト（受信拒否）連絡先の不記載が禁止されています（SMSも対象です）。'
+      },
+      {
+        category: 'society', difficulty: '上級',
+        q: '公開鍵暗号方式を用いた電子署名において、「その公開鍵が確かに本人のものである」ことを第三者機関が証明するために発行するデジタルデータを何というか。',
+        choices: ['公開鍵証明書（デジタル証明書）', 'セッションID', 'アクセス制御リスト（ACL）', 'メッセージダイジェスト'],
+        answer: 0,
+        exp: '信頼できる第三者機関である認証局（CA）が、所有者の情報と公開鍵に認証局自身の秘密鍵で電子署名を付与して発行するデータが「公開鍵証明書（デジタル証明書）」です。'
+      },
+      {
+        category: 'society', difficulty: '上級',
+        q: '視覚障害者が利用するスクリーンリーダー（画面読み上げソフト）にWebページ内の画像の内容を正しく伝えるため、HTMLの <img> タグに記述すべき属性はどれか。',
+        choices: ['alt属性（代替テキスト）', 'href属性', 'src属性', 'target属性'],
+        answer: 0,
+        exp: 'Webアクセシビリティの基本として、画像の意味や目的を説明するテキストを alt 属性（代替テキスト）に設定することで、音声ブラウザでも内容を理解できるようになります。'
+      },
+      {
+        category: 'society', difficulty: '鬼',
+        q: '個人情報保護法における「要配慮個人情報」の取扱いに関する記述として、正しいものはどれか。',
+        choices: ['法令に基づく場合等を除き、原則としてあらかじめ本人の同意を得なければ取得してはならない', '本人の同意がなくても、オプトアウト手続を行えば第三者提供が可能である', '本人の病歴や犯罪の経歴は要配慮個人情報には含まれない', '他の情報と照合しなければ個人を識別できないため、安全管理措置の対象外である'],
+        answer: 0,
+        exp: '人種、信条、社会的身分、病歴、犯罪の経歴、犯罪により害を被った事実などは「要配慮個人情報」に該当し、原則として事前同意なく取得することや、オプトアウトによる第三者提供が禁止されています。'
+      },
+      {
+        category: 'society', difficulty: '鬼',
+        q: '特許権と著作権の保護対象・存続期間に関する組み合わせとして、正しいものはどれか。',
+        choices: ['特許権：自然法則を利用した技術的思想（原則出願から20年）／著作権：思想・感情の創作的表現（原則死後70年）', '特許権：思想・感情の創作的表現（原則出願から20年）／著作権：技術的思想（原則死後50年）', '特許権：商品のデザイン（原則登録から25年）／著作権：新規の植物品種（原則死後70年）', '特許権：自然法則そのものの発見（永久）／著作権：プログラムのアルゴリズム（原則死後70年）'],
+        answer: 0,
+        exp: '特許権は「アイデア（技術的思想）」を保護し出願から20年（例外あり）、著作権は「具体的な表現」を保護し原則として著作者の死後70年まで存続します。なお、自然法則そのものやアルゴリズム自体は保護対象外です。'
+      },
+      {
+        category: 'society', difficulty: '鬼',
+        q: '公開鍵暗号方式を用いて「デジタル署名」を作成する際、送信者が署名生成に使う鍵と、受信者が署名検証に使う鍵の組み合わせはどれか。',
+        choices: ['生成：送信者の秘密鍵 ／ 検証：送信者の公開鍵', '生成：送信者の公開鍵 ／ 検証：送信者の秘密鍵', '生成：受信者の公開鍵 ／ 検証：受信者の秘密鍵', '生成：受信者の秘密鍵 ／ 検証：受信者の公開鍵'],
+        answer: 0,
+        exp: 'デジタル署名では「送信者本人しか持っていない秘密鍵」でハッシュ値を暗号化（署名生成）し、受信者は「送信者の公開鍵」で復号して本人性と改ざんの有無（完全性）を検証します。暗号化通信とは鍵の使い方が逆になります。'
+      },
+      {
+        category: 'society', difficulty: '鬼',
+        q: '著作権法上の権利制限規定（著作権者の許諾なく利用できる例外）に関する記述として、誤っているものはどれか。',
+        choices: ['CDやDVDに施されたアクセスコントロール（技術的保護手段）を回避するソフトを使って私的使用のために複製することは適法である', '報道・批評・研究などの目的上正当な範囲内で、主従関係を明確にし出所を明示して他人の著作物を「引用」することができる', 'プログラムの著作物の所有者は、滅失・毀損に備えるため必要と認められる限度で自らバックアップ複製を作成できる', '営利を目的とせず、聴衆や観衆から料金を受けず、出演者にも報酬が支払われない場合は、公表された著作物を公に上演・演奏できる'],
+        answer: 0,
+        exp: '私的使用目的であっても、コピーガード等の「技術的保護手段」を回避して複製する行為は著作権法で違法とされています（第30条第1項第2号）。他の選択肢はいずれも適法です。'
+      },
+      {
+        category: 'society', difficulty: '鬼',
+        q: '個人情報保護法における「個人データ」と「保有個人データ」の包含関係や義務内容に関する説明として、正しいものはどれか。',
+        choices: ['「個人情報」のうち検索可能なデータベース等を構成するものが「個人データ」であり、そのうち事業者が開示・訂正等の権限を持つものが「保有個人データ」である', '「個人データ」は紙媒体の名簿のみを指し、電子データベース化されたものはすべて「保有個人データ」と呼ばれる', '「保有個人データ」は6か月以内に消去する予定のものに限られ、長期保存するデータは含まれない', '「個人情報」であればデータベース化されていなくても、すべて第三者提供の制限規定が適用される'],
+        answer: 0,
+        exp: '個人情報 ＞ 個人データ（個人情報データベース等を構成するもの） ＞ 保有個人データ（開示・訂正・利用停止等の権限を有するもの）という包含関係にあり、第三者提供制限や安全管理措置は「個人データ」に課されます。'
+      },
+      {
+        category: 'society', difficulty: '鬼',
+        q: '情報セキュリティの7要素のうち、「許可された利用者が情報資産を否認できないようにする性質（後から『やっていない』と主張させない性質）」を表す用語はどれか。',
+        choices: ['否認防止（Non-repudiation）', '可用性（Availability）', '完全性（Integrity）', '機密性（Confidentiality）'],
+        answer: 0,
+        exp: 'CIA（機密性・完全性・可用性）に加え、「真正性（なりすまし防止）」「責任追跡性（操作ログ等の追跡）」「否認防止（事後の否定防止）」「信頼性（意図通りの動作）」がセキュリティの7要素として定義されています。'
+      },
+      {
+        category: 'society', difficulty: '鬼',
+        q: '暗号化技術における「共通鍵暗号方式」と「暗号学的ハッシュ関数」の性質の違いとして、最も適切なものはどれか。',
+        choices: ['共通鍵暗号は鍵を用いて元の平文に復号できる可逆変換であるが、ハッシュ関数は出力値から元の入力データを復元できない一方向性を持つ', '共通鍵暗号は入力データ長にかかわらず固定長の出力を返すが、ハッシュ関数は入力と同じ長さの暗号文を出力する', 'ハッシュ関数は送信者と受信者が事前に同じ秘密の鍵を共有しておかなければ計算できない', '共通鍵暗号は改ざん検知のみに使われ、データの秘匿（盗聴防止）にはハッシュ関数が使われる'],
+        answer: 0,
+        exp: '共通鍵暗号は秘密鍵を使って暗号化・復号（可逆変換）を行う秘匿技術であり、ハッシュ関数（SHA-256等）は任意の長さの入力から固定長のハッシュ値を生成する一方向性関数で、パスワード保存や改ざん検知に用いられます。'
+      },
+      // --- 情報社会と法規 追加問題 (32問) ---
+      {
+        category: 'society', difficulty: '初級',
+        q: '複数のWebサービスで同じIDとパスワードを使い回すことで発生する危険性として、最も適切なものはどれか。',
+        choices: ['1つのサービスから流出したIDとパスワードを使って、他のサービスにも不正ログインされる（リスト型攻撃）', 'パスワードの暗号化が自動的に解除され、画面上に常に表示されるようになる', 'インターネットの通信速度が極端に低下し、Webページが開けなくなる', 'パソコンの主記憶装置の容量が不足し、OSが起動しなくなる'],
+        answer: 0,
+        exp: 'どこか1つのサイトで情報漏えいが起きると、攻撃者が同じID・パスワードの組み合わせを他サイトで試す「パスワードリスト攻撃」によって連鎖的に不正ログインされる危険があります。'
+      },
+      {
+        category: 'society', difficulty: '初級',
+        q: '正規のソフトウェアや便利なフリーソフトに見せかけて利用者にインストールさせ、背後で個人情報の窃取や遠隔操作などの不正行為を行うマルウェアを何というか。',
+        choices: ['トロイの木馬', 'ファイアウォール', 'クッキー（Cookie）', 'コーデック'],
+        answer: 0,
+        exp: '有用なプログラムに偽装して侵入し、自己増殖はせずに内部で不正活動を行うマルウェアを「トロイの木馬」といいます。'
+      },
+      {
+        category: 'society', difficulty: '初級',
+        q: '他人の顔や姿を本人の許可なく無断で撮影したり、SNSやWebサイトに公開したりすることで侵害されるおそれがある権利はどれか。',
+        choices: ['肖像権', '特許権', '実用新案権', '回路配置利用権'],
+        answer: 0,
+        exp: '誰でも自分の顔や姿をみだりに撮影・公表されない権利として「肖像権（プライバシー権の一種）」が判例上認められています。'
+      },
+      {
+        category: 'society', difficulty: '初級',
+        q: 'インターネット上に一度公開・拡散された個人情報や不適切な投稿は、完全に削除することが極めて困難であり、半永久的に残り続けることがある。この現象を表す用語はどれか。',
+        choices: ['デジタルタトゥー', 'デジタルサイネージ', 'クラウドファンディング', 'オープンソース'],
+        answer: 0,
+        exp: '一度ネット上に広がった書き込みや画像が入れ墨（タトゥー）のように消せなくなるリスクを「デジタルタトゥー」と呼びます。'
+      },
+      {
+        category: 'society', difficulty: '初級',
+        q: 'インターネット上の情報やメディアの特性を正しく理解し、情報の真偽を見極め、適切に活用・発信する能力を何というか。',
+        choices: ['情報リテラシー（メディアリテラシー）', '情報セキュリティポリシー', 'デジタルデバイド', 'ユニバーサルデザイン'],
+        answer: 0,
+        exp: '情報を主体的に読み解き、真偽を判断して適切に使いこなす能力を情報リテラシー（メディアリテラシー）といいます。'
+      },
+      {
+        category: 'society', difficulty: '初級',
+        q: '家庭や学校のネットワークと外部のインターネットとの境界に設置し、あらかじめ設定したルールに基づいて不正な通信を遮断する仕組みはどれか。',
+        choices: ['ファイアウォール', 'ルータのDHCP機能', 'DNSキャッシュ', 'プロジェクタ'],
+        answer: 0,
+        exp: '内部ネットワークと外部ネットワークの境界でパケットの通過可否を監視・制御する防火壁の役割を果たすのが「ファイアウォール」です。'
+      },
+      {
+        category: 'society', difficulty: '初級',
+        q: '青少年がインターネット上の有害サイト（違法情報や暴力・アダルトサイトなど）にアクセスしないよう、閲覧を自動的に制限する仕組みを何というか。',
+        choices: ['フィルタリング', 'ランサムウェア', 'テザリング', 'ローミング'],
+        answer: 0,
+        exp: 'URLやキーワードのデータベースをもとに有害なWebサイトの閲覧を制限する機能を「フィルタリング」といいます。'
+      },
+      {
+        category: 'society', difficulty: '初級',
+        q: '情報モラルにおいて、著作権者の許可なく市販の音楽CDや有料配信動画をインターネット上にアップロードし、不特定多数の人がダウンロードできる状態にすることはどのような権利の侵害になるか。',
+        choices: ['公衆送信権（送信可能化権）の侵害', '意匠権の侵害', '商標権の侵害', '肖像権の侵害'],
+        answer: 0,
+        exp: '著作物をインターネット等のネットワークを通じて公衆に送信したり、サーバにアップロードしてアクセス可能な状態にしたりする権利は「公衆送信権（送信可能化権）」として著作権者に専有されています。'
+      },
+      {
+        category: 'society', difficulty: '中級',
+        q: 'パソコンやサーバ内のデータを勝手に暗号化して使用不能にし、元に戻すこと（復号）と引き換えに金銭（身代金）を要求するマルウェアはどれか。',
+        choices: ['ランサムウェア', 'スパイウェア', 'アドウェア', 'ボットネット'],
+        answer: 0,
+        exp: '身代金（Ransom）を要求するマルウェアが「ランサムウェア」です。被害に備えるにはオフラインでの定期的なバックアップが有効です。'
+      },
+      {
+        category: 'society', difficulty: '中級',
+        q: '特定の企業や官公庁の職員を狙い、取引先や上司からの業務メールを装ってウイルス付きの添付ファイルを開かせるなどして機密情報を盗むサイバー攻撃はどれか。',
+        choices: ['標的型攻撃（標的型攻撃メール）', 'ブルートフォース攻撃', 'DDoS攻撃', '辞書攻撃'],
+        answer: 0,
+        exp: '不特定多数ではなく特定の組織・個人に狙いを定め、業務に関係のある内容に巧妙に偽装して侵入する手法を「標的型攻撃」といいます。'
+      },
+      {
+        category: 'society', difficulty: '中級',
+        q: 'ソフトウェアのセキュリティ上の欠陥（脆弱性）が発見されてから、開発元による修正プログラム（セキュリティパッチ）が公開されるまでの間に仕掛けられる攻撃を何というか。',
+        choices: ['ゼロデイ攻撃', 'ソーシャルエンジニアリング', '総当たり攻撃', 'ショルダーハッキング'],
+        answer: 0,
+        exp: '修正パッチが提供される日（1日目＝ワンデイ）より前の「0日目」に行われるため「ゼロデイ攻撃」と呼ばれます。'
+      },
+      {
+        category: 'society', difficulty: '中級',
+        q: '認証において、「パスワードの入力（知識情報）」に加えて「スマートフォンアプリに表示されるワンタイムパスワード（所持情報）」のように、異なる2種類の要素を組み合わせて本人確認を行う方式を何というか。',
+        choices: ['二要素認証（多要素認証）', 'シングルサインオン', 'バイオメトリクス認証', 'チャレンジレスポンス認証'],
+        answer: 0,
+        exp: '「知識」「所持」「生体」の3要素のうち異なる2つ以上を組み合わせるのが「二要素認証（多要素認証）」です。同じ要素（例：パスワード＋秘密の質問）を2回確認するのは「二段階認証」と区別されます。'
+      },
+      {
+        category: 'society', difficulty: '中級',
+        q: 'SNSや掲示板などで、自分と似た意見や価値観を持つ人たちばかりとつながることで、自分の意見が常に正しいと増幅・強化されてしまう現象を何というか。',
+        choices: ['エコーチェンバー現象', 'デジタルデバイド', 'ムーアの法則', 'シンギュラリティ'],
+        answer: 0,
+        exp: '閉じた空間（チェンバー）の中で自分の声（意見）が反響（エコー）して戻ってくるように、同じ意見ばかりを目にすることで偏った信念が強まる現象をエコーチェンバー現象といいます。'
+      },
+      {
+        category: 'society', difficulty: '中級',
+        q: '有名人やスポーツ選手などの氏名や肖像が持つ「顧客吸引力（経済的価値）」を本人が排他的に支配できる権利を何というか。',
+        choices: ['パブリシティ権', '著作者人格権', '実用新案権', '育成者権'],
+        answer: 0,
+        exp: '芸能人やアスリート等の写真・名前を無断で商品広告などに利用されない財産的権利を「パブリシティ権」といいます。'
+      },
+      {
+        category: 'society', difficulty: '中級',
+        q: 'Webサイトを閲覧した際にブラウザに保存される小さなデータファイルで、ログイン状態の維持やショッピングカートの中身の保持に使われる一方、広告追跡（トラッキング）にも利用される仕組みはどれか。',
+        choices: ['Cookie（クッキー）', 'キャッシュメモリ', 'レジスタ', 'コンパイラ'],
+        answer: 0,
+        exp: 'Webサーバからブラウザへ送信・保存される識別情報が Cookie です。利便性が高い反面、サードパーティCookieによる行動追跡などプライバシー保護の観点から規制が進んでいます。'
+      },
+      {
+        category: 'society', difficulty: '中級',
+        q: '企業や組織が保有する情報資産を保護するために定める、情報セキュリティ対策の基本方針や行動指針をまとめた規定集を何というか。',
+        choices: ['情報セキュリティポリシー', 'エンドユーザーライセンス契約（EULA）', 'プライバシーポリシー', 'サービスレベル合意書（SLA）'],
+        answer: 0,
+        exp: '組織全体の情報セキュリティに関する基本方針・対策基準・実施手順などを体系化した文書を「情報セキュリティポリシー」といいます。'
+      },
+      {
+        category: 'society', difficulty: '上級',
+        q: 'Webアプリケーションの入力フォームなどに悪意のあるデータベース操作命令（SQL文）を紛れ込ませ、データベース内の個人情報を不正に閲覧・改ざん・削除する攻撃手法はどれか。',
+        choices: ['SQLインジェクション', 'クロスサイトスクリプティング（XSS）', 'バッファオーバーフロー', 'DNSキャッシュポイズニング'],
+        answer: 0,
+        exp: '入力値のエスケープ処理やプレースホルダ（バインド機構）が適切に行われていないWebアプリに対し、不正なSQL文を注入してデータベースを操作する攻撃がSQLインジェクションです。'
+      },
+      {
+        category: 'society', difficulty: '上級',
+        q: '掲示板やSNSなどの動的なWebページに悪意のあるスクリプト（JavaScriptなど）を埋め込み、そのページを閲覧した利用者のブラウザ上で実行させてCookie情報などを盗み取る攻撃はどれか。',
+        choices: ['クロスサイトスクリプティング（XSS）', 'DoS攻撃', 'ブルートフォース攻撃', '盗聴（スニッフィング）'],
+        answer: 0,
+        exp: '脆弱なWebサイトを経由して利用者のブラウザに不正なスクリプトを実行させる攻撃がクロスサイトスクリプティング（XSS）です。'
+      },
+      {
+        category: 'society', difficulty: '上級',
+        q: 'マルウェアに感染させた多数のコンピュータ（ボットネット）を遠隔操作し、特定のWebサーバへ一斉に大量のアクセスやデータを送りつけてサービスを停止に追い込む攻撃はどれか。',
+        choices: ['DDoS攻撃（分散サービス妨害攻撃）', 'フィッシング攻撃', '中間者攻撃（MITM）', 'パスワードリスト攻撃'],
+        answer: 0,
+        exp: '複数の送信元から分散して大量のトラフィックを浴びせ、ネットワーク帯域やサーバ処理能力をパンクさせる攻撃をDDoS（Distributed Denial of Service）攻撃といいます。'
+      },
+      {
+        category: 'society', difficulty: '上級',
+        q: '通信を行う二者間（例：利用者とWebサーバ）の間に攻撃者が割り込み、双方になりすまして通信内容を盗聴したり改ざんしたりする攻撃手法を何というか。',
+        choices: ['中間者攻撃（Man-in-the-Middle攻撃）', '辞書攻撃', 'リバースブルートフォース攻撃', 'ドライブバイダウンロード'],
+        answer: 0,
+        exp: '無料Wi-Fiの偽アクセスポイントなどを悪用し、通信の仲介役として割り込んで暗号化されていない通信を盗み見たり改ざんしたりする手法を中間者攻撃といいます。'
+      },
+      {
+        category: 'society', difficulty: '上級',
+        q: 'Webアプリケーションの通信内容を検査し、SQLインジェクションやクロスサイトスクリプティング（XSS）などのWeb特有の攻撃パターンを検知・遮断するセキュリティ対策はどれか。',
+        choices: ['WAF（Web Application Firewall）', 'DHCPサーバ', 'プロキシキャッシュ', 'RAID'],
+        answer: 0,
+        exp: '従来のファイアウォールがIPアドレスやポート番号レベルで制御するのに対し、HTTP/HTTPS通信の中身（アプリケーション層）を解析してWebアプリの脆弱性を突く攻撃を防ぐのがWAFです。'
+      },
+      {
+        category: 'society', difficulty: '上級',
+        q: '他人のコンピュータで不正な動作を実行させる目的で、ウイルスなどの不正なプログラム（マルウェア）を作成・提供・保管する行為を処罰する日本の法律上の罪名はどれか。',
+        choices: ['不正指令電磁的記録作成・供用罪（ウイルス作成罪）', '不正アクセス禁止法違反', '特定電子メール法違反', '電子署名法違反'],
+        answer: 0,
+        exp: '正当な理由なく人の電子計算機における実行の用に供する目的で不正な指令を与える電磁的記録（コンピュータウイルス）を作成・提供・供用・取得・保管する行為は刑法の「不正指令電磁的記録に関する罪」で処罰されます。'
+      },
+      {
+        category: 'society', difficulty: '上級',
+        q: 'インターネット上で他人のクレジット番号やパスワードなどを入力させるサイトにおいて、通信内容を暗号化せずに平文のまま送信している場合に最も起こりやすいリスクはどれか。',
+        choices: ['通信経路上のパケット盗聴（スニッフィング）によって入力した認証情報が第三者に読み取られる', '自分のパソコンのハードディスクが物理的に破損する', '送信したデータが自動的に圧縮されて文字化けする', 'IPアドレスが自動的にグローバルIPからプライベートIPに書き換わる'],
+        answer: 0,
+        exp: 'HTTPなどの平文通信では、途中のルータや同じ無線LAN上の端末からパケットキャプチャツール等で通信内容をそのまま盗み見られる危険があります。'
+      },
+      {
+        category: 'society', difficulty: '上級',
+        q: '利用者が一度IDとパスワードで認証を受けると、連携している複数のWebサービスや業務システムに個別のログイン操作なしでアクセスできるようになる仕組みはどれか。',
+        choices: ['シングルサインオン（SSO）', '二段階認証', 'アクセス制御リスト（ACL）', 'ペネトレーションテスト'],
+        answer: 0,
+        exp: '1回の認証で複数のシステムを利用可能にする仕組みがシングルサインオン（SSO）です。パスワード管理の負担を減らしつつセキュリティ統制を高められます。'
+      },
+      {
+        category: 'society', difficulty: '鬼',
+        q: '組織の情報セキュリティマネジメントシステム（ISMS）において、リスクアセスメント後の「リスク対応」の4つの選択肢に含まれないものはどれか。',
+        choices: ['リスク隠蔽（発生したインシデントを外部に公表せず秘密裏に処理すること）', 'リスク低減（セキュリティ対策を導入して発生確率や被害を抑えること）', 'リスク移転・共有（サイバー保険への加入や外部委託によって影響を分散すること）', 'リスク回避（リスクを伴う業務やシステムの利用自体を停止・廃止すること）'],
+        answer: 0,
+        exp: 'リスク対応の4分類は「リスク低減（最適化）」「リスク回避」「リスク移転（共有）」「リスク保有（受容）」であり、隠蔽は含まれません。'
+      },
+      {
+        category: 'society', difficulty: '鬼',
+        q: '電子文書が「ある時刻に確かに存在していたこと（存在証明）」および「その時刻以降に改ざんされていないこと（非改ざん証明）」を第三者機関が証明する技術はどれか。',
+        choices: ['タイムスタンプ（時刻認証）', 'ステガノグラフィ', 'チャレンジレスポンス認証', 'MACアドレスフィルタリング'],
+        answer: 0,
+        exp: '電子データのハッシュ値と正確な時刻情報を組み合わせて時刻認証局（TSA）が電子署名する技術がタイムスタンプです。知的財産の先使用権の立証や電子帳簿保存法対応などに使われます。'
+      },
+      {
+        category: 'society', difficulty: '鬼',
+        q: 'サイバー攻撃や不正アクセスの被害が発生した際、パソコンやサーバのメモリ・ストレージ・通信ログなどの電子的記録を保全・収集・解析し、法的な証拠能力を確保する技術・手続きを何というか。',
+        choices: ['デジタルフォレンジックス', 'ソーシャルエンジニアリング', 'ファジング', 'リバースエンジニアリング'],
+        answer: 0,
+        exp: '犯罪やセキュリティインシデントの原因究明や法的証拠保全のために電子的記録を科学的に調査・解析する手法をデジタルフォレンジックスといいます。'
+      },
+      {
+        category: 'society', difficulty: '鬼',
+        q: '対象システムに対して実際に既知の攻撃手法や侵入テストを試みることで、ネットワークやアプリケーションの脆弱性を実践的に検証する手法を何というか。',
+        choices: ['ペネトレーションテスト（侵入テスト）', '回帰テスト（リグレッションテスト）', '単体テスト（ユニットテスト）', '負荷テスト（ストレステスト）'],
+        answer: 0,
+        exp: '攻撃者の視点から実際にシステムへの侵入を試み、防御体制の実効性や脆弱性を評価するテストをペネトレーションテストといいます。'
+      },
+      {
+        category: 'society', difficulty: '鬼',
+        q: '暗号処理を実行中のICカードやCPUから発せられる「消費電力の微細な変化」「処理時間のわずかな差」「電磁波」などを外部から観測することで、内部の秘密鍵を推定する攻撃手法を何というか。',
+        choices: ['サイドチャネル攻撃', 'ブルートフォース攻撃', 'SQLインジェクション', 'DNSリバインディング'],
+        answer: 0,
+        exp: '暗号アルゴリズムの数学的弱点ではなく、実装されたハードウェアの物理的な副次情報（消費電力・処理時間・電磁波等）から秘密情報を推測する攻撃をサイドチャネル攻撃といいます。'
+      },
+      {
+        category: 'society', difficulty: '鬼',
+        q: 'ブロックチェーン技術において、過去の取引ブロックのデータを1ビットでも改ざんすることが極めて困難である理由として、最も適切なものはどれか。',
+        choices: ['各ブロックに直前のブロックのハッシュ値が含まれており、あるブロックを改ざんすると後続のすべてのブロックのハッシュ値を再計算し合意形成を覆す必要があるため', 'すべての取引データが中央銀行の単一のスーパーコンピュータに物理的に隔離保管されているため', 'ブロック内のデータはすべて共通鍵暗号方式で暗号化されており、秘密鍵が毎年自動的に破棄されるため', '一度記録されたデータはハードディスクの読み取り専用領域（ROM）にレーザーで焼き付けられるため'],
+        answer: 0,
+        exp: 'ブロックチェーンは前のブロックのハッシュ値を数珠つなぎ（チェーン状）に保持するため、過去のブロックを書き換えると以降の全ブロックのハッシュ値が不整合になり、分散ネットワーク上の過半数の計算力を上回らない限り改ざんが成立しません。'
+      },
+      {
+        category: 'society', difficulty: '鬼',
+        q: '統計データの公開やAIの機械学習において、個人のプライバシーを保護するために意図的にデータへ数学的なノイズ（乱数）を加え、特定の個人のデータが含まれているかどうかを判別できなくする枠組みを何というか。',
+        choices: ['差分プライバシー（Differential Privacy）', 'デジタル署名', '公開鍵基盤（PKI）', 'ゼロトラストアーキテクチャ'],
+        answer: 0,
+        exp: '集合全体の統計的傾向は保ちつつ、特定の1人のデータが含まれる場合と含まれない場合の出力確率の差を一定以下に抑えることで個人特定を防ぐプライバシー保護技術を差分プライバシーといいます。'
+      },
+      {
+        category: 'society', difficulty: '鬼',
+        q: '従来の「社内ネットワークは安全で、社外ネットワークは危険」という境界型防御を改め、「すべての通信・アクセスを信用せず、アクセスごとに毎回認証と認可・デバイス状態の検証を行う」セキュリティモデルを何というか。',
+        choices: ['ゼロトラスト（ゼロトラストセキュリティ）', '境界型防御（ペリメタセキュリティ）', 'エアギャップ', 'DMZ（非武装地帯）'],
+        answer: 0,
+        exp: 'クラウド利用やテレワークの普及に伴い、「何も信頼しない（Never Trust, Always Verify）」を前提として都度厳格に検証するセキュリティ概念がゼロトラストです。'
+      },
+      // --- 情報社会と法規 追加問題② (20問) ---
+      {
+        category: 'society', difficulty: '初級',
+        q: '日本の著作権法において、著作財産権の保護期間は原則としていつまで存続するか。',
+        choices: ['著作物の創作時から始まり、著作者の死後70年が経過するまで', '特許庁に出願・登録した日から20年間', '著作物を公表した日から10年間', '著作者が生存している間のみ（死亡と同時に消滅する）'],
+        answer: 0,
+        exp: '著作権は創作した瞬間に発生し、原則として著作者の死後70年（法人の著作物や映画の著作物などは公表後70年）まで保護されます。'
+      },
+      {
+        category: 'society', difficulty: '初級',
+        q: '著作権法第30条に定められる「私的使用のための複製」として、適法と認められる行為はどれか。',
+        choices: ['自分が購入した音楽CDの楽曲を、自分や家族だけが聴くために自分のスマートフォンへ取り込む', '市販の有料動画をコピーして、SNSの不特定多数のフォロワーに配布する', 'コピーガードが施された市販DVDの暗号を解除ソフトで外して複製する', '友人が借りてきたレンタルDVDをコピーしてクラス全員に配る'],
+        answer: 0,
+        exp: '個人的にまたは家庭内その他これに準ずる限られた範囲内で使用する目的であれば、技術的保護手段（コピーガード）の回避を伴わない限り原則として複製が認められています。'
+      },
+      {
+        category: 'society', difficulty: '初級',
+        q: 'OSやアプリケーションのセキュリティ上の欠陥（脆弱性）を悪用するマルウェアへの最も基本的な予防対策はどれか。',
+        choices: ['OSやソフトウェアを常に最新の状態にアップデートし、修正プログラム（セキュリティパッチ）を適用する', 'パソコンの画面の明るさを最小限に下げて消費電力を抑える', 'ブラウザのブックマーク（お気に入り）をすべて削除する', 'キーボードのCapsLockキーを常にオンにしておく'],
+        answer: 0,
+        exp: '開発元から配布されるセキュリティ更新プログラム（パッチ）を速やかに適用し、既知の脆弱性を塞いでおくことがマルウェア感染防止の基本です。'
+      },
+      {
+        category: 'society', difficulty: '初級',
+        q: 'SNSで写真や文章を投稿する際、トラブルや炎上を防ぐための行動として最も適切なものはどれか。',
+        choices: ['投稿ボタンを押す前に、他人の顔や個人情報が写り込んでいないか、誤解を招く表現がないか見直す', '鍵アカウント（非公開設定）にしていれば、他人の著作物を無断転載しても問題ない', '匿名アカウントであれば発信者が特定されることは絶対にないので何を書いてもよい', '不確かな噂話でも、早く拡散した方が社会のためになるので即座にリポストする'],
+        answer: 0,
+        exp: '非公開アカウントであってもスクリーンショット等で外部に拡散されるリスクがあり、発信者情報開示請求によって投稿者も特定され得るため、投稿前の確認が不可欠です。'
+      },
+      {
+        category: 'society', difficulty: '初級',
+        q: 'インターネットバンキングや各種Webサービスのログイン時に使われる「ワンタイムパスワード」の最大の利点はどれか。',
+        choices: ['一度使用すると無効になり、数十秒ごとに新しいパスワードへ変化するため、盗聴や使い回しによる不正ログインを防げる', '生まれてから死ぬまで一度も変更しなくてよい固定の暗証番号である', '自分の誕生日と同じ数字に自動設定されるため覚えやすい', 'インターネットに接続していないオフライン環境でも銀行口座の残高を書き換えられる'],
+        answer: 0,
+        exp: '一定時間（30秒〜60秒程度）または1回の認証ごとに使い捨てられるパスワードを用いることで、万が一通信が盗み見られても再利用（リプレイ攻撃）を防止できます。'
+      },
+      {
+        category: 'society', difficulty: '中級',
+        q: 'クリエイティブ・コモンズ・ライセンス（CCライセンス）の条件記号「ND」と「SA」の意味の正しい組み合わせはどれか。',
+        choices: ['ND：改変禁止（元のまま利用） ／ SA：継承（改変後も同じライセンスで公開）', 'ND：非営利（営利利用不可） ／ SA：表示（クレジット表記必須）', 'ND：商用利用可 ／ SA：著作権放棄（パブリックドメイン）', 'ND：複製禁止 ／ SA：教育機関のみ利用可'],
+        answer: 0,
+        exp: 'ND（No Derivatives）は作品を改変せずにそのまま利用する条件、SA（Share Alike）は改変して公開する際に元の作品と同じライセンス条件を引き継ぐ条件を表します。'
+      },
+      {
+        category: 'society', difficulty: '中級',
+        q: '著作権侵害に関する「親告罪」と「非親告罪」の説明として、正しいものはどれか。',
+        choices: ['原則は著作権者の告訴が必要な親告罪だが、市販作品の海賊版をインターネット上で有料販売・公衆送信するなどの悪質な行為は告訴なしでも起訴できる非親告罪となっている', 'すべての著作権侵害は警察の判断のみで自動的に起訴される非親告罪である', 'パロディや二次創作を含め、あらゆる著作権侵害は一切刑事罰の対象にならない', '著作権者が死亡した後は、いかなる著作権侵害も親告罪として扱われる'],
+        answer: 0,
+        exp: '権利者自身の判断（黙認など）を尊重するため原則は親告罪ですが、対価を得て正規版と同じように海賊版を配信する行為などは非親告罪化されています。'
+      },
+      {
+        category: 'society', difficulty: '中級',
+        q: '企業や学校などの法人の発意に基づき、その業務に従事する社員が職務上作成し、法人名義で公表するプログラムや文書の著作者は、契約等に別段の定めがない限り誰になるか。',
+        choices: ['その法人（職務著作・法人著作）', '実際にキーボードを打って作成した社員個人', 'そのソフトウェアを購入した最初の顧客', '文化庁長官'],
+        answer: 0,
+        exp: '著作権法第15条の「職務著作（法人著作）」の要件を満たす場合、自然人ではなく法人そのものが原始的な著作者となります。'
+      },
+      {
+        category: 'society', difficulty: '中級',
+        q: '利用者が気づかないうちにパソコンやスマートフォンに組み込まれ、キーボードの入力内容（キーロガー）やWeb閲覧履歴、個人情報などを密かに収集して外部の攻撃者へ送信するマルウェアを何というか。',
+        choices: ['スパイウェア', 'ランサムウェア', 'ファイアウォール', 'アップデータ'],
+        answer: 0,
+        exp: 'スパイのように利用者の行動や認証情報を背後で監視・収集して外部へ送信する不正プログラムがスパイウェアです。'
+      },
+      {
+        category: 'society', difficulty: '中級',
+        q: '情報セキュリティの3要素（CIA）のうち、「情報が許可なく書き換えられたり破壊されたりせず、正確かつ最新で完全な状態に保たれていること」を表す性質はどれか。',
+        choices: ['完全性（Integrity）', '機密性（Confidentiality）', '可用性（Availability）', '利便性（Usability）'],
+        answer: 0,
+        exp: '許可された人だけが閲覧できる「機密性」、データが改ざん・破損されていない「完全性」、必要なときにいつでも使える「可用性」が情報セキュリティの3要素（CIA）です。'
+      },
+      {
+        category: 'society', difficulty: '上級',
+        q: '情報セキュリティの3要素（CIA）のうち、「システムの故障やサイバー攻撃（DDoS攻撃など）による停止を防ぎ、許可された利用者がいつでも必要なときに情報システムを利用できる状態に保つこと」を表す性質はどれか。',
+        choices: ['可用性（Availability）', '機密性（Confidentiality）', '完全性（Integrity）', '否認防止（Non-repudiation）'],
+        answer: 0,
+        exp: 'サーバの二重化（冗長化）やバックアップ、DDoS対策などによってシステム稼働率を高く維持する性質が「可用性（Availability）」です。'
+      },
+      {
+        category: 'society', difficulty: '上級',
+        q: 'パスワード解析手法である「ブルートフォース攻撃（総当たり攻撃）」と「辞書攻撃」の違いとして、最も適切なものはどれか。',
+        choices: ['ブルートフォース攻撃はすべての文字の組み合わせを網羅的に試し、辞書攻撃は人名や英単語などパスワードに使われやすい単語リストを優先的に試す', 'ブルートフォース攻撃は他サイトから流出したID・パスワードを使い、辞書攻撃は指紋データを偽造する', 'ブルートフォース攻撃は1秒間に1回しか試行できないが、辞書攻撃はネットワークを物理的に切断する', 'どちらも暗号文を復号するための正規のメンテナンス手法である'],
+        answer: 0,
+        exp: '総当たり攻撃は文字種と桁数の全パターンを順に試行し、辞書攻撃は辞書にある単語や頻出パスワード集を使って効率的に突破を試みる手法です。'
+      },
+      {
+        category: 'society', difficulty: '上級',
+        q: 'バイオメトリクス認証（生体認証）において、本人を誤って拒否する確率「本人拒否率（FRR）」と、他人を誤って受け入れる確率「他人受入率（FAR）」の関係として正しいものはどれか。',
+        choices: ['認証の判定基準（しきい値）を厳しくすると他人受入率（FAR）は下がるが、本人拒否率（FRR）は高くなるトレードオフの関係にある', '判定基準を厳しくすると、他人受入率（FAR）も本人拒否率（FRR）も同時に0%になる', '判定基準を緩くすると、他人受入率（FAR）が下がり安全性が向上する', '生体情報は一生変化しないため、本人拒否率（FRR）は常に0%である'],
+        answer: 0,
+        exp: 'セキュリティを重視して判定を厳しくすると指の乾燥や怪我などで本人でも弾かれやすくなり（FRR上昇）、逆に緩くすると他人が誤認証されやすくなります（FAR上昇）。'
+      },
+      {
+        category: 'society', difficulty: '上級',
+        q: '情報システムのアカウント管理やアクセス制御において、「利用者やプログラムには、業務や処理の遂行に必要な最小限の権限のみを与え、不要な管理者権限などは付与しない」というセキュリティの基本原則を何というか。',
+        choices: ['最小権限の原則（Principle of Least Privilege）', '無方式主義の原則', 'ベストエフォートの原則', '最長一致の原則'],
+        answer: 0,
+        exp: '万が一アカウント乗っ取りやマルウェア感染が起きても被害範囲を最小限に食い止めるため、必要最小限の権限だけを与えるのが「最小権限の原則」です。'
+      },
+      {
+        category: 'society', difficulty: '上級',
+        q: '標的となる大企業や官公庁へ直接攻撃を仕掛けるのではなく、セキュリティ対策が比較的弱い取引先企業やソフトウェア開発元・更新サーバなどを先に侵害し、そこを踏み台にして標的組織へ侵入するサイバー攻撃を何というか。',
+        choices: ['サプライチェーン攻撃', 'ショルダーハッキング', 'トラッシング', 'クリックジャッキング'],
+        answer: 0,
+        exp: '製品の供給網（サプライチェーン）やソフトウェアのアップデート配信経路の信頼関係を悪用して侵入する高度な攻撃がサプライチェーン攻撃です。'
+      },
+      {
+        category: 'society', difficulty: '鬼',
+        q: '著作権法第32条に定められる「引用」が、著作権者の許諾なく適法と認められるための要件として、誤っているものはどれか。',
+        choices: ['未公表の私信や秘密文書であっても、研究目的であれば著作者の同意なく自由に引用・公開できる', '自分の著作物が「主」であり、引用する他人の著作物が「従」であるという主従関係が明確であること', 'カギ括弧やブロック分けなどにより、自分の文章と引用部分が明瞭に区別されていること', '原則として、引用元の著作物の題号や著作者名などの出所を明示すること'],
+        answer: 0,
+        exp: '著作権法第32条の引用は「公表された著作物」を対象としており、未公表の著作物を無断で引用すると著作者人格権の「公表権」の侵害となります。'
+      },
+      {
+        category: 'society', difficulty: '鬼',
+        q: '日本の「電子署名及び認証業務に関する法律（電子署名法）」第3条において、本人だけが行うことができる電子署名が付与された電磁的記録（電子文書）に認められる法的な効力はどれか。',
+        choices: ['真正に成立したもの（本人の意思に基づいて作成された文書）と推定される', '特許権が自動的に付与され、20年間独占的に販売できる', 'いかなるサイバー攻撃を受けても物理的に削除できなくなる', '紙の印鑑登録証明書と異なり、裁判の証拠としては一切認められない'],
+        answer: 0,
+        exp: '電子署名法第3条により、本人による電子署名が行われている電子文書は、紙の文書における押印と同様に「真正に成立したもの」と推定されます。'
+      },
+      {
+        category: 'society', difficulty: '鬼',
+        q: '共通鍵暗号方式を用いて、n人のメンバー全員が互いに1対1で秘密の暗号化通信を行う場合、全体で必要となる異なる共通鍵の総数を表す式はどれか。',
+        choices: ['n(n - 1) / 2 個', '2n 個', 'n² 個', 'n - 1 個'],
+        answer: 0,
+        exp: 'n人から2人を選ぶ組み合わせ ₙC₂ = n(n - 1) / 2 通りのペアごとに異なる共通鍵が必要になるため、人数が増えると鍵の管理・配送が急激に困難になります。'
+      },
+      {
+        category: 'society', difficulty: '鬼',
+        q: 'ソフトウェアやOSに発見された脆弱性の深刻度を、攻撃の容易さや機密性・完全性・可用性への影響度などから「0.0 〜 10.0」の数値で定量的に評価する国際的な共通基準を何というか。',
+        choices: ['CVSS（共通脆弱性評価システム）', 'CSIRT（シーサート）', 'ISMS（情報セキュリティマネジメントシステム）', 'CAPTCHA（キャプチャ）'],
+        answer: 0,
+        exp: 'CVSS（Common Vulnerability Scoring System）は、脆弱性の危険度を共通の物差し（基本評価基準・現状評価基準・環境評価基準）で数値化し、対応の優先順位付けに活用される指標です。'
+      },
+      {
+        category: 'society', difficulty: '鬼',
+        q: 'SNSアカウント連携などで広く使われる認可プロトコル「OAuth 2.0」のセキュリティ上の最大のメリットはどれか。',
+        choices: ['利用者のIDとパスワードを連携先の外部アプリに教えることなく、限定された権限を持つアクセストークンを発行して安全にAPIアクセスを許可できる', 'すべての通信データを暗号化せずに平文のまま高速転送できる', '一度ログインすれば世界中のあらゆる銀行口座へパスワードなしで送金できる', '外部アプリが利用者のパスワードを自動変更して管理してくれる'],
+        answer: 0,
+        exp: 'OAuth 2.0は認証情報（パスワード）そのものをサードパーティアプリに渡さず、スコープ（権限範囲）を限定した「アクセストークン」によって安全な権限委譲（認可）を実現します。'
+      },
+
+      // --- 情報デザインとデジタル表現 (design) ---
+      {
+        category: 'design', difficulty: '初級',
+        q: '2進数の「10110」を10進数に変換した値はどれか。',
+        choices: ['22', '20', '26', '18'],
+        answer: 0,
+        exp: '1×2⁴ + 0×2³ + 1×2² + 1×2¹ + 0×2⁰ = 16 + 0 + 4 + 2 + 0 = 22 となります。'
+      },
+      {
+        category: 'design', difficulty: '初級',
+        q: '16進数の「3F」を10進数に変換した値はどれか。',
+        choices: ['63', '55', '49', '75'],
+        answer: 0,
+        exp: '16進数のFは10進数の15を表すため、3×16¹ + 15×16⁰ = 48 + 15 = 63 となります。'
+      },
+      {
+        category: 'design', difficulty: '初級',
+        q: '光の三原色（RGB）をすべて最大の強さで混ぜ合わせたときに表現される色はどれか。',
+        choices: ['白', '黒', 'シアン', 'マゼンタ'],
+        answer: 0,
+        exp: 'RGB（赤・緑・青）は加法混色であり、すべて最大値（例：#FFFFFF）にすると「白」、すべて0（#000000）にすると「黒」になります。'
+      },
+      {
+        category: 'design', difficulty: '初級',
+        q: '情報デザインにおける「ピクトグラム」の主な特徴として、最も適切なものはどれか。',
+        choices: ['言語の違いを超えて直感的に意味を伝えられる視覚記号である', '長文の取扱説明書を音声で読み上げる技術である', '数値データの推移を折れ線で示す統計グラフである', 'Webページの通信速度を計測する指標である'],
+        answer: 0,
+        exp: '非常口やトイレ、Wi-Fiスポットなどのピクトグラムは、文字や言語に頼らず視覚的・直感的に情報を伝達する絵文字・記号です。'
+      },
+      {
+        category: 'design', difficulty: '初級',
+        q: 'コンピュータで扱う情報量の基本単位に関する説明として、正しいものはどれか。',
+        choices: ['1バイト（Byte）は 8ビット（bit）であり、256通りの状態を表現できる', '1ビット（bit）は 8バイト（Byte）であり、アルファベット1文字を表す', '1バイト（Byte）は 10ビット（bit）であり、1024通りの状態を表現できる', '1キロバイト（KB）は 100ビット（bit）である'],
+        answer: 0,
+        exp: '1ビットは0か1の2通りを表し、8ビットをまとめた1バイトでは 2⁸ = 256 通りの情報を表現できます。'
+      },
+      {
+        category: 'design', difficulty: '初級',
+        q: '世界中のほぼすべての文字を統一的に扱うために策定された文字コード規格であり、現在のWebページで標準的に使われている符号化方式はどれか。',
+        choices: ['Unicode（UTF-8）', 'Shift_JIS', 'ASCII', 'EBCDIC'],
+        answer: 0,
+        exp: 'Unicodeは世界中の文字に固有の番号（コードポイント）を割り当てた規格で、現在インターネットやWebで最も広く使われているエンコーディングがUTF-8です。ASCIIは英数字・記号のみ（7ビット）です。'
+      },
+      {
+        category: 'design', difficulty: '初級',
+        q: 'カラープリンタのインクなどに用いられる「色の三原色（CMY）」をすべて混ぜ合わせたときに近づく色はどれか。',
+        choices: ['黒（暗褐色）', '白', '赤', '青'],
+        answer: 0,
+        exp: 'シアン（C）・マゼンタ（M）・イエロー（Y）は光を吸収する「減法混色」の三原色であり、混ぜるほど暗くなり黒に近づきます（印刷ではより深い黒を出すため黒インクKを加えたCMYKが使われます）。'
+      },
+      {
+        category: 'design', difficulty: '中級',
+        q: 'アナログ音声をデジタル化する際の3つの手順の正しい順序はどれか。',
+        choices: ['標本化（サンプリング） → 量子化 → 符号化', '量子化 → 標本化（サンプリング） → 符号化', '符号化 → 標本化（サンプリング） → 量子化', '標本化（サンプリング） → 符号化 → 量子化'],
+        answer: 0,
+        exp: '一定時間ごとに波の高さを測る「標本化」、測定値を段階的な整数値に丸める「量子化」、その数値を2進数に変換する「符号化」の順で行います。'
+      },
+      {
+        category: 'design', difficulty: '中級',
+        q: '4ビットの2の補数表現で表すことができる10進数の整数範囲はどれか。',
+        choices: ['-8 ～ +7', '-7 ～ +7', '-8 ～ +8', '0 ～ +15'],
+        answer: 0,
+        exp: 'nビットの2の補数表現では、-2^(n-1) から +2^(n-1) - 1 まで表現できます。n=4 のとき、-8（1000）から +7（0111）までです。'
+      },
+      {
+        category: 'design', difficulty: '中級',
+        q: '画像形式のうち、写真を高圧縮率で保存するのに適しているが、保存のたびに画質が劣化する非可逆圧縮方式はどれか。',
+        choices: ['JPEG', 'PNG', 'BMP', 'SVG'],
+        answer: 0,
+        exp: 'JPEGは人間の視覚特性を利用して高圧縮する非可逆圧縮形式です。PNGは可逆圧縮、BMPは無圧縮、SVGは拡大しても荒れないベクタ形式です。'
+      },
+      {
+        category: 'design', difficulty: '中級',
+        q: '縦 2インチ、横 3インチの写真を、解像度 300 dpi でスキャンしてデジタル画像にしたときの総画素数はいくらか。',
+        choices: ['540,000 画素（600 × 900 ピクセル）', '1,800 画素（2 × 3 × 300 ピクセル）', '270,000 画素（300 × 900 ピクセル）', '180,000 画素（300 × 600 ピクセル）'],
+        answer: 0,
+        exp: 'dpi（dots per inch）は1インチあたりの画素数です。縦 = 2 × 300 = 600 ピクセル、横 = 3 × 300 = 900 ピクセルとなるため、総画素数は 600 × 900 = 540,000 画素です。'
+      },
+      {
+        category: 'design', difficulty: '中級',
+        q: '図形を「点の座標や線の方程式、塗りつぶしなどの数値データ」として記録するため、どれだけ拡大・縮小しても輪郭がギザギザにならず滑らかに表示できる画像方式はどれか。',
+        choices: ['ベクタ画像（SVGなど）', 'ラスタ画像（ビットマップ画像）', 'GIFアニメーション', 'グレースケール画像'],
+        answer: 0,
+        exp: '画素（ピクセル）の集まりで表現するラスタ画像は拡大するとジャギー（ギザギザ）が目立ちますが、数式や座標で表現するベクタ画像は拡大しても劣化しません。'
+      },
+      {
+        category: 'design', difficulty: '中級',
+        q: '8ビットの2の補数表現において、10進数の「-10」を表す2進数はどれか。',
+        choices: ['11110110', '10001010', '11110101', '00001010'],
+        answer: 0,
+        exp: 'まず +10 を8ビット2進数にすると「00001010」。全ビット反転（1の補数）すると「11110101」。これに 1 を加えると「11110110」になります。'
+      },
+      {
+        category: 'design', difficulty: '中級',
+        q: '1フレームあたりのデータ量が 2 MB の非圧縮映像を、フレームレート 30 fps（1秒間に30コマ）で 5秒間録画したときの総データ量はいくらか。',
+        choices: ['300 MB', '60 MB', '150 MB', '12 MB'],
+        answer: 0,
+        exp: '1秒あたりのデータ量 = 2 MB × 30フレーム = 60 MB。5秒間では 60 MB × 5 = 300 MB となります。'
+      },
+      {
+        category: 'design', difficulty: '上級',
+        q: '標本化周波数 44.1 kHz、量子化ビット数 16 ビット、ステレオ（2チャネル）の非圧縮音声データ10秒間のデータ量は約何MBか。（1MB = 10⁶バイトとする）',
+        choices: ['約 1.76 MB', '約 14.1 MB', '約 0.88 MB', '約 3.53 MB'],
+        answer: 0,
+        exp: '1秒あたりのデータ量 = 44,100(Hz) × 16(bit) × 2(ch) = 1,411,200 bit = 176,400 バイト。10秒間では 1,764,000 バイト ≒ 1.76 MB となります。'
+      },
+      {
+        category: 'design', difficulty: '上級',
+        q: '文字列「AAAAABBBCC」をランレングス符号化（連続する文字とその個数のペアで表現）で圧縮すると、何文字分のデータになるか。',
+        choices: ['6文字分（A5B3C2）', '10文字分', '3文字分', '8文字分'],
+        answer: 0,
+        exp: 'Aが5個、Bが3個、Cが2個連続しているため、「A5B3C2」のように6文字分で表現できます（圧縮率60%）。'
+      },
+      {
+        category: 'design', difficulty: '上級',
+        q: 'アナログ信号を元の波形に忠実に復元できるようにデジタル化するためには、元の信号に含まれる最高周波数の何倍を超える周波数で標本化（サンプリング）する必要があるか。',
+        choices: ['2倍を超える周波数（標本化定理）', '1倍と同じ周波数', '0.5倍（半分）の周波数', '10倍以上の周波数'],
+        answer: 0,
+        exp: 'シャノン＝ナイキストの標本化定理により、最高周波数 f の波を元の波形に復元するには、2f を超える標本化周波数が必要です（CD音質44.1kHzは人間の可聴上限約20kHzの2倍超に設定されています）。'
+      },
+      {
+        category: 'design', difficulty: '上級',
+        q: 'ドアの取っ手を見て「引けば開きそうだ」と感じたり、画面上の立体的なボタンを見て「押せそうだ」と利用者に操作の手がかりを明示するデザイン上のサインを何というか。',
+        choices: ['シグニファイア（およびアフォーダンス）', '冗長性（リダンダンシー）', 'メタファー', 'コントラスト'],
+        answer: 0,
+        exp: '環境やモノが持つ行為の可能性を「アフォーダンス」、どこをどう操作すべきかを明確に知らせる知覚可能な手がかりを「シグニファイア」と呼びます。'
+      },
+      {
+        category: 'design', difficulty: '上級',
+        q: '8ビットの2進数「00110101」を左に2ビット論理シフトした結果はどれか。（あふれたビットは捨て、空いた下位ビットには0を入れる）',
+        choices: ['11010100', '00001101', '01101010', '11010111'],
+        answer: 0,
+        exp: '「00110101」を左へ2ビットずらすと上位2ビットの「00」が押し出され、右端に「00」が補充されて「11010100」になります（左2ビットシフトは元の値を4倍する演算に相当します）。'
+      },
+      {
+        category: 'design', difficulty: '上級',
+        q: '横 1,000 ピクセル、縦 800 ピクセルの24ビットフルカラー画像（1画素あたりRGB各8ビット＝3バイト）の非圧縮時のデータ量は約何MBか。（1MB = 10⁶バイトとする）',
+        choices: ['2.4 MB', '19.2 MB', '0.8 MB', '4.8 MB'],
+        answer: 0,
+        exp: '総画素数 = 1,000 × 800 = 800,000 画素。1画素あたり 24ビット = 3バイトなので、800,000 × 3 = 2,400,000 バイト = 2.4 MB です。'
+      },
+      {
+        category: 'design', difficulty: '上級',
+        q: '「2つの変数の相関関係」を調べるのに最適なグラフと、「連続する階級ごとの度数分布」を調べるのに最適なグラフの組み合わせはどれか。',
+        choices: ['相関関係：散布図 ／ 度数分布：ヒストグラム', '相関関係：円グラフ ／ 度数分布：折れ線グラフ', '相関関係：レーダーチャート ／ 度数分布：帯グラフ', '相関関係：ヒストグラム ／ 度数分布：散布図'],
+        answer: 0,
+        exp: '2変数の関係性や外れ値の確認には「散布図」、データの分布の偏りや山（最頻値）の把握には「ヒストグラム」を用います。'
+      },
+      {
+        category: 'design', difficulty: '鬼',
+        q: '次の文字の出現確率に基づきハフマン符号化を行ったとき、4文字の「平均符号長（ビット）」はいくらか。',
+        code: '文字A: 0.50 / 文字B: 0.25 / 文字C: 0.125 / 文字D: 0.125',
+        choices: ['1.75 ビット', '2.00 ビット', '1.50 ビット', '2.25 ビット'],
+        answer: 0,
+        exp: 'ハフマン木を構築すると符号長は A:1ビット(0), B:2ビット(10), C:3ビット(110), D:3ビット(111) となります。期待値（平均符号長）は 1×0.5 + 2×0.25 + 3×0.125 + 3×0.125 = 0.5 + 0.5 + 0.375 + 0.375 = 1.75 ビットです。'
+      },
+      {
+        category: 'design', difficulty: '鬼',
+        q: '10進数の小数「0.625」を2進数に変換し、さらに正規化して浮動小数点数（指数部が2のべき乗）の仮数部先頭4ビット（ケチ表現なし）で表すとどうなるか。',
+        choices: ['0.1010 × 2⁰', '0.1101 × 2⁻¹', '0.1001 × 2⁰', '0.1011 × 2⁻¹'],
+        answer: 0,
+        exp: '0.625 = 0.5 + 0.125 = 1/2 + 1/8 = 2⁻¹ + 2⁻³ なので、2進数では 0.101 となります。小数点以下第1位が1になるよう正規化すると 0.1010 × 2⁰ です。'
+      },
+      {
+        category: 'design', difficulty: '鬼',
+        q: '7ビットのデータ「1011001」に対し、誤り検出のために「偶数パリティビット」を末尾に1ビット付加した8ビットのデータ列はどれか。',
+        choices: ['10110010', '10110011', '01011001', '11011001'],
+        answer: 0,
+        exp: '元のデータ「1011001」に含まれる「1」の個数は4個（すでに偶数）です。偶数パリティでは全体の「1」の個数を偶数に保つため、末尾に「0」を付加します。'
+      },
+      {
+        category: 'design', difficulty: '鬼',
+        q: '事象Aが起こる確率が 1/2、事象Bが起こる確率が 1/4、事象Cが起こる確率が 1/4 であるとき、この情報源のエントロピー（平均情報量）は何ビットか。',
+        choices: ['1.5 ビット', '2.0 ビット', '1.0 ビット', '1.75 ビット'],
+        answer: 0,
+        exp: '情報量 I = -log₂(p) より、Aは1ビット、Bは2ビット、Cは2ビットです。平均情報量 H = (1/2)×1 + (1/4)×2 + (1/4)×2 = 0.5 + 0.5 + 0.5 = 1.5 ビットとなります。'
+      },
+      {
+        category: 'design', difficulty: '鬼',
+        q: '4ビットの2の補数表現（表現範囲 -8 ～ +7）において、「0101（+5）」と「0100（+4）」を加算した結果のビット列「1001」が引き起こす現象はどれか。',
+        choices: ['正のオーバーフロー（桁あふれ）が発生し、10進数で -7 と誤って解釈される', 'アンダーフローが発生し、結果が 0 に丸められる', '正常に +9 として表現され、誤差は生じない', 'パリティエラーが発生し、演算が自動停止する'],
+        answer: 0,
+        exp: '+5 + (+4) = +9 ですが、4ビット符号付き整数では +7 までしか表せないため、最上位の符号ビットに桁上がりして「1001（2の補数で -7）」となるオーバーフローが発生します。'
+      },
+      {
+        category: 'design', difficulty: '鬼',
+        q: '色覚の多様性に配慮した「カラーユニバーサルデザイン（CUD）」の実践手法として、最も適切なものはどれか。',
+        choices: ['赤と緑のような識別しにくい配色を避け、色だけでなく線の種類（実線・破線）やハッチング（網掛け）・ラベルを併用する', '重要な警告メッセージはすべて純粋な赤色（#FF0000）のみを使い、文字やアイコンは添えない', '明度差（コントラスト）を極力小さくして、画面全体の色の統一感を高める', '色の三原色（CMY）のみで構成し、白と黒は一切使用しない'],
+        answer: 0,
+        exp: 'CUDでは、一般色覚者だけでなくP型・D型色覚者にも区別しやすい配色（明度差・彩度差の確保）を選び、かつ「色以外の視覚情報（形・線種・模様・文字ラベル）」を併用することが基本原則です。'
+      },
+      {
+        category: 'design', difficulty: '鬼',
+        q: '通信データの誤り制御において、パリティチェック（1ビット付加）とハミング符号（複数の検査ビット付加）の機能の違いとして正しいものはどれか。',
+        choices: ['パリティチェックは1ビットの誤り検出のみ可能だが、ハミング符号は2ビットの誤り検出および1ビットの誤り自動訂正が可能である', 'パリティチェックは誤りの自動訂正まで行えるが、ハミング符号は誤りの検出しかできない', 'どちらも送信側へ再送要求（ARQ）を送らなければ1ビットの誤りも検出できない', 'ハミング符号は圧縮技術の一種であり、誤り検出機能は持たない'],
+        answer: 0,
+        exp: '単純パリティは奇数個のビット誤りを「検出」できますが位置特定（訂正）はできません。ハミング符号は冗長ビットを適切に配置することで1ビット誤りの位置を特定して「自動訂正」できます。'
+      },
+      // --- 情報デザインとデジタル表現 追加問題 (32問) ---
+      {
+        category: 'design', difficulty: '初級',
+        q: '10進数の「25」を2進数に変換したものはどれか。',
+        choices: ['11001', '10111', '11010', '10011'],
+        answer: 0,
+        exp: '25 = 16 + 8 + 1 = 1×2⁴ + 1×2³ + 0×2² + 0×2¹ + 1×2⁰ なので、2進数では「11001」となります。'
+      },
+      {
+        category: 'design', difficulty: '初級',
+        q: 'デジタルデータと比べたときの「アナログデータ」の一般的な特徴として、最も適切なものはどれか。',
+        choices: ['連続的に変化する量で表され、コピーを繰り返すとノイズが混入して劣化しやすい', '0と1の離散的な数値で表され、コピーを繰り返してもまったく劣化しない', 'コンピュータ内部で加工や検索を高速に行うのに適している', 'インターネットを通じた長距離伝送でもノイズの影響を一切受けない'],
+        answer: 0,
+        exp: '温度や音の波形など連続的に変化するのがアナログデータであり、複製や伝送のたびに雑音（ノイズ）が加わって元の品質が劣化しやすい性質があります。'
+      },
+      {
+        category: 'design', difficulty: '初級',
+        q: 'Webページの色指定などで使われる16進数のRGBカラーコード「#FF0000」が表す色はどれか。',
+        choices: ['赤', '緑', '青', '黄'],
+        answer: 0,
+        exp: 'カラーコードは先頭から2桁ずつ赤（R）・緑（G）・青（B）の強さを00〜FFで表します。Rが最大（FF）でGとBが00なので「赤」になります。'
+      },
+      {
+        category: 'design', difficulty: '初級',
+        q: '情報量の単位を小さいものから順に正しく並べたものはどれか。',
+        choices: ['B（バイト） ＜ KB（キロバイト） ＜ MB（メガバイト） ＜ GB（ギガバイト）', 'B（バイト） ＜ MB（メガバイト） ＜ KB（キロバイト） ＜ GB（ギガバイト）', 'KB（キロバイト） ＜ B（バイト） ＜ GB（ギガバイト） ＜ MB（メガバイト）', 'GB（ギガバイト） ＜ MB（メガバイト） ＜ KB（キロバイト） ＜ B（バイト）'],
+        answer: 0,
+        exp: '1,000倍（または1,024倍）ごとに B → KB → MB → GB → TB（テラバイト）と大きくなります。'
+      },
+      {
+        category: 'design', difficulty: '初級',
+        q: 'デジタル画像において、画像を構成する最小単位の「点（色情報を持つ格子状のマス目）」を何というか。',
+        choices: ['画素（ピクセル）', 'フレーム', 'サンプリングレート', 'ビットレート'],
+        answer: 0,
+        exp: 'ラスタ画像は格子状に並んだ微小な点の集まりで表現され、この1つひとつの点を画素（ピクセル）といいます。'
+      },
+      {
+        category: 'design', difficulty: '初級',
+        q: '情報を整理・図解する際、複数の集合の重なり合いや共通部分・包含関係を視覚的に表現するのに適した図はどれか。',
+        choices: ['ベン図', 'ガントチャート', '散布図', 'パレート図'],
+        answer: 0,
+        exp: '複数の円（集合）の重なりによって共通部分（AND）や和集合（OR）を直感的に表す図は「ベン図」です。'
+      },
+      {
+        category: 'design', difficulty: '初級',
+        q: 'デジタル情報の特徴として、適切なものはどれか。',
+        choices: ['複製（コピー）しても元の品質が劣化せず、ネットワークを通じて瞬時に大量伝達できる', '紙の書類のように物理的な場所をとるため、遠隔地へ送るには必ず輸送が必要である', '一度作成したデータは後から修正や検索をすることができない', '複製するたびに必ず画質や音質が半分に低下する'],
+        answer: 0,
+        exp: 'デジタルデータは「劣化しない複製性」「加工・編集・検索の容易性」「ネットワークによる即時伝播性」などの優れた特性を持ちます。'
+      },
+      {
+        category: 'design', difficulty: '初級',
+        q: '10進数の「100」を16進数に変換した値はどれか。',
+        choices: ['64', '100', 'A0', '46'],
+        answer: 0,
+        exp: '100 ÷ 16 = 6 余り 4 となるため、16進数では「64」（6×16 + 4×1 = 100）となります。'
+      },
+      {
+        category: 'design', difficulty: '中級',
+        q: '音のデジタル化において、量子化ビット数を「8ビット」から「16ビット」に増やしたとき、表現できる音の大きさの段階数（階調数）は何倍になるか。',
+        choices: ['256倍', '2倍', '8倍', '16倍'],
+        answer: 0,
+        exp: '8ビットでは 2⁸ = 256段階、16ビットでは 2¹⁶ = 65,536段階となります。65,536 ÷ 256 = 2⁸ = 256倍に増え、より繊細な音の強弱を記録できます。'
+      },
+      {
+        category: 'design', difficulty: '中級',
+        q: '圧縮したデータを展開（解凍）すると、圧縮前とまったく同じ元のデータに完全に復元できる圧縮方式（ZIP、PNG、FLACなど）を何というか。',
+        choices: ['可逆圧縮（ロスレス圧縮）', '非可逆圧縮（ロッシー圧縮）', 'ストリーミング', 'サンプリング'],
+        answer: 0,
+        exp: 'プログラムファイルや文書データなど、1ビットでも変わると困るデータには完全に元へ戻せる「可逆圧縮」を用います。'
+      },
+      {
+        category: 'design', difficulty: '中級',
+        q: 'ユニバーサルデザイン（UD）の7原則に含まれない考え方はどれか。',
+        choices: ['特定の専門家や訓練を受けた人だけが使える高度な操作性', '誰にでも公平に利用できること', '使い方が簡単ですぐにわかること', 'うっかりミスが危険につながらないこと'],
+        answer: 0,
+        exp: 'ユニバーサルデザインは、特別な訓練や専門知識がなくても、年齢・性別・国籍・障害の有無にかかわらずすべての人が公平・安全・簡単に使える設計を目指します。'
+      },
+      {
+        category: 'design', difficulty: '中級',
+        q: 'Webページのデザインにおいて、閲覧者の現在位置を階層構造で示した「トップ ＞ 情報Ⅰ ＞ デジタル表現 ＞ 2進数」のようなナビゲーション要素を何というか。',
+        choices: ['パンくずリスト（ブレッドクラム）', 'ハンバーガーメニュー', 'アコーディオンパネル', 'カルーセルスライダー'],
+        answer: 0,
+        exp: '童話『ヘンゼルとグレーテル』で道に迷わないようパンくずを落としたことに由来し、Webサイト内の現在地と上位階層へのリンクを示すUIを「パンくずリスト」といいます。'
+      },
+      {
+        category: 'design', difficulty: '中級',
+        q: '色の三属性である「HSV（HSB）色空間」の3つの要素の正しい組み合わせはどれか。',
+        choices: ['色相（Hue）・彩度（Saturation）・明度（Value/Brightness）', '赤（Red）・緑（Green）・青（Blue）', 'シアン（Cyan）・マゼンタ（Magenta）・イエロー（Yellow）', '解像度・階調数・フレームレート'],
+        answer: 0,
+        exp: '人間が色を直感的に捉える感覚に近い表現モデルがHSV（色相：色味の種類、彩度：色の鮮やかさ、明度：色の明るさ）です。'
+      },
+      {
+        category: 'design', difficulty: '中級',
+        q: 'プレゼンテーションスライドやポスターを作成する際、遠くからでも一目で視認しやすく、見出しや強調文字に適した書体（フォント）はどれか。',
+        choices: ['ゴシック体', '明朝体', '楷書体', '行書体'],
+        answer: 0,
+        exp: '縦線と横線の太さが均一で視認性が高い「ゴシック体」は見出しやスライドに適しており、横線が細くウロコ（セリフ）がある「明朝体」は長文の印刷物（小説や新聞）の可読性に優れています。'
+      },
+      {
+        category: 'design', difficulty: '中級',
+        q: '1秒間あたりのデータ転送量や動画・音声のデータ量を表す単位「bps（bits per second）」において、通信速度 80 Mbps の回線を使って 100 MB のファイルをダウンロードするのにかかる理論上の最短時間は何秒か。（1MB = 8Mbit とする）',
+        choices: ['10秒', '1.25秒', '80秒', '8秒'],
+        answer: 0,
+        exp: '100 MB = 100 × 8 = 800 Mbit です。1秒間に 80 Mbit 転送できるため、800 ÷ 80 = 10秒かかります。'
+      },
+      {
+        category: 'design', difficulty: '中級',
+        q: '4ビットの2の補数表現を用いて、「6 - 4」を「6 + (-4)」の加算として2進数で計算したとき、下位4ビットの計算結果として正しいものはどれか。',
+        choices: ['0010（+2）', '1010（-6）', '1110（-2）', '0110（+6）'],
+        answer: 0,
+        exp: '+6 は「0110」、+4 は「0100」なので、-4（2の補数）はビット反転して1を足した「1100」です。0110 + 1100 = 10010 となり、桁上がりした5ビット目を無視した下位4ビット「0010（+2）」が正しい答えになります。'
+      },
+      {
+        category: 'design', difficulty: '上級',
+        q: 'PCやスマートフォンの画面サイズ（横幅）に応じて、Webページのレイアウトや文字サイズ、画像配置を自動的に最適化して表示するWebデザイン手法を何というか。',
+        choices: ['レスポンシブWebデザイン', 'フラットデザイン', 'スキューモーフィズム', 'マテリアルデザイン'],
+        answer: 0,
+        exp: '単一のHTMLファイルに対し、CSSのメディアクエリなどを用いて画面幅に応じた最適なレイアウトへ自動調整する手法をレスポンシブWebデザインといいます。'
+      },
+      {
+        category: 'design', difficulty: '上級',
+        q: 'Webサイトの使いやすさ（ユーザビリティ）を評価する手法のうち、UIデザインの専門家が経験則やガイドライン（ニールセンの10原則など）に照らし合わせて問題点を洗い出す手法はどれか。',
+        choices: ['ヒューリスティック評価', 'A/Bテスト', 'アイトラッキング調査', 'コホート分析'],
+        answer: 0,
+        exp: '専門家が確立された経験則（ヒューリスティックス）に基づいて画面を点検・評価する手法をヒューリスティック評価といいます。'
+      },
+      {
+        category: 'design', difficulty: '上級',
+        q: '情報の整理・構造化における「LATCHの法則（5つの整理軸）」に含まれないものはどれか。',
+        choices: ['コスト（価格・費用順）', 'ロケーション（場所・位置順）', 'アルファベット（五十音・ABC順）', 'タイム（時間・時系列順）'],
+        answer: 0,
+        exp: 'リチャード・ソール・ワーマンが提唱した情報の5つの整理軸は、Location（場所）、Alphabet（文字順）、Time（時間）、Category（種類）、Hierarchy（階層・大小）の頭文字をとったLATCHです。'
+      },
+      {
+        category: 'design', difficulty: '上級',
+        q: '統計グラフを作成する際、受け手に誤解や誇張された印象を与えてしまう不適切な表現（ミスリーディングなグラフ）の例として、最も該当するものはどれか。',
+        choices: ['わずかな差を大きく見せるために、縦軸の目盛りを0から始めず途中から省略して描画した棒グラフ', 'データの割合の合計が100%になるように項目の大きい順に並べた円グラフ', '複数の系列を区別するために凡例（レジェンド）と異なる色・線種を設定した折れ線グラフ', '階級の幅をすべて均等に設定して度数を棒の高さで表したヒストグラム'],
+        answer: 0,
+        exp: '棒グラフは「棒の長さの比」で量の大小を直感的に比較するため、縦軸の基点を0以外に省略すると実際の比率以上に差が大きく見えてしまい誤解を招きます。'
+      },
+      {
+        category: 'design', difficulty: '上級',
+        q: '8ビットの2の補数表現で表された負の整数「11110100（10進数で -12）」を、右に2ビット「算術シフト」した結果はどれか。（算術シフトでは符号ビットを維持するため、空いた上位ビットには最上位ビットと同じ1を入れる）',
+        choices: ['11111101（-3）', '00111101（+61）', '11010000（-48）', '11111010（-6）'],
+        answer: 0,
+        exp: '負数の右算術シフトでは、下位2ビット「00」が押し出され、空いた上位2ビットに符号ビットと同じ「11」が補充されるため「11111101（-3）」となります（-12 ÷ 4 = -3 に一致します）。'
+      },
+      {
+        category: 'design', difficulty: '上級',
+        q: '元のデータ量が 2.5 MB の画像ファイルを圧縮したところ、ファイルサイズが 500 KB になった。このときの圧縮率（圧縮後のデータ量 ÷ 圧縮前のデータ量）は何%か。（1MB = 1,000KB とする）',
+        choices: ['20%', '80%', '25%', '50%'],
+        answer: 0,
+        exp: '2.5 MB = 2,500 KB です。圧縮率 = (500 KB ÷ 2,500 KB) × 100 = 20% となります（削減率は80%です）。'
+      },
+      {
+        category: 'design', difficulty: '上級',
+        q: '動画の圧縮技術において、連続するフレーム（コマ）同士を比較し、「前のフレームから変化した部分（差分）だけを記録する」ことでデータ量を大幅に削減する方式を何というか。',
+        choices: ['フレーム間予測符号化（時間的冗長性の削減）', 'ランレングス符号化', 'ハフマン符号化', '標本化定理'],
+        answer: 0,
+        exp: '動画では背景など前後のコマで変化しない部分が多いため、基準フレーム（Iフレーム）からの差分だけを符号化する「フレーム間予測符号化（MPEGやH.264/H.265など）」によって高圧縮を実現しています。'
+      },
+      {
+        category: 'design', difficulty: '上級',
+        q: 'フォント（書体）において、文字ごとに横幅が固定されている「等幅フォント（MS ゴシックなど）」と比べたときの「プロポーショナルフォント（MS Pゴシックなど）」の特徴はどれか。',
+        choices: ['「i」は狭く「W」は広くというように文字の形状に合わせて文字幅が最適化されており、文章が自然で読みやすくなる', 'すべての文字がまったく同じ正方形の枠内に収まるため、プログラムコードの桁揃えに最適である', '数字の「1」と「8」の横幅が常に一致するため、表計算ソフトの数値列に向いている', '漢字やひらがなは表示できず、半角英数字専用として設計されている'],
+        answer: 0,
+        exp: 'プロポーショナルフォントは文字ごとに最適な字幅（プロポーション）が設定されているため、文書やWebページの可読性が向上します。一方、プログラムコードや数値の桁揃えには等幅フォントが適しています。'
+      },
+      {
+        category: 'design', difficulty: '鬼',
+        q: 'コンピュータの浮動小数点数演算において、「非常に大きな数」と「非常に小さな数」を足し合わせたときに、小さな数の下位桁が切り捨てられて無視されてしまう誤差を何というか。',
+        choices: ['情報落ち', '桁落ち', '打ち切り誤差', '丸め誤差'],
+        answer: 0,
+        exp: '指数部の差が大きい2数を加減算する際、桁合わせのために小さな数の仮数部が右シフトされて有効桁から押し出されてしまう現象を「情報落ち」といいます。'
+      },
+      {
+        category: 'design', difficulty: '鬼',
+        q: '値がほぼ等しい2つの浮動小数点数の引き算を行ったとき、上位の有効桁が相殺されて消えてしまい、有効数字の桁数が大幅に減少する誤差を何というか。',
+        choices: ['桁落ち', '情報落ち', 'オーバーフロー', 'アンダーフロー'],
+        answer: 0,
+        exp: '例えば 0.123456 - 0.123451 = 0.000005 のように、近い値同士の減算で有効桁数が激減する現象を「桁落ち」といいます。'
+      },
+      {
+        category: 'design', difficulty: '鬼',
+        q: 'アナログ信号を標本化する際、元の信号に「標本化周波数の半分（ナイキスト周波数）以上の高い周波数成分」が含まれていると、元の波形には存在しない低い周波数の偽の波として復元されてしまう現象を何というか。',
+        choices: ['折り返し雑音（エイリアシング）', '量子化雑音（量子化ノイズ）', 'ホワイトノイズ', 'クロストーク'],
+        answer: 0,
+        exp: '標本化定理を満たさない低いサンプリング周波数で高い周波数の波を標本化すると、偽の低周波信号が混入する「折り返し雑音（エイリアシング）」が発生します（これを防ぐため事前にローパスフィルタを通します）。'
+      },
+      {
+        category: 'design', difficulty: '鬼',
+        q: '水平・垂直パリティチェック（2次元パリティ）において、縦3行×横4列の12ビットのデータに対し、各行の右端に偶数パリティ、各列の下端に偶数パリティを付加した。通信中にデータのどこか1ビットだけが反転した場合、どのような処理が可能か。',
+        choices: ['行パリティと列パリティがともに不整合となる交点（行と列）を特定することで、誤った1ビットの位置を特定し自動訂正できる', '誤りが発生したことは検出できるが、どの行・どの列のビットが誤っているかは特定できない', '同じ行の2ビットが同時に反転した場合でも、すべて正確に自動訂正できる', 'パリティビット自体の誤りは一切検出することができない'],
+        answer: 0,
+        exp: '2次元パリティでは、1ビット誤りが起きると「そのビットを含む行のパリティ」と「そのビットを含む列のパリティ」の2か所に不整合が生じるため、交点座標から誤りビットを特定・訂正できます。'
+      },
+      {
+        category: 'design', difficulty: '鬼',
+        q: '認知心理学における「フレーミング効果」を応用した情報デザインの説明として、最も適切なものはどれか。',
+        choices: ['同じ内容や確率であっても、「生存率90%」と表現するか「死亡率10%」と表現するかによって、受け手の印象や意思決定が大きく変化すること', '最初に提示された数値や情報が基準（錨）となり、その後の判断がその基準値に引きずられること', '自分の仮説や信念を裏付ける情報ばかりを集め、反証する情報を無視してしまう傾向のこと', '選択肢が多すぎるとかえって意思決定ができなくなり、選択を先延ばしにしてしまう現象のこと'],
+        answer: 0,
+        exp: '同じ事実でも切り取り方（枠組み＝フレーム）や表現の仕方（ポジティブ表現かネガティブ表現か）によって人の判断が変わる心理効果をフレーミング効果といいます。'
+      },
+      {
+        category: 'design', difficulty: '鬼',
+        q: '画像処理において、注目画素とその周囲8画素（3×3領域）の明るさの「平均値」を新しい画素値とする空間フィルタリング（平滑化フィルタ）を適用したとき、画像はどのように変化するか。',
+        choices: ['細かいノイズが軽減されて全体がぼやけた（滑らかな）画像になる', '明暗の境界線（輪郭・エッジ）だけが白く強調された線画のような画像になる', '白と黒が完全に反転したネガフィルムのような画像になる', '画像の縦横の解像度が2倍に拡大される'],
+        answer: 0,
+        exp: '周囲の画素と値を平均化する平滑化フィルタ（移動平均フィルタ）は、急激な輝度変化（高周波成分・ノイズ）を抑えて画像をぼかす効果があります。'
+      },
+      {
+        category: 'design', difficulty: '鬼',
+        q: 'IEEE 754 単精度浮動小数点数（32ビット）の構成において、「符号部：1ビット、指数部：8ビット、仮数部：23ビット」と定められている。指数部（8ビット）で負の指数と正の指数を扱うために採用されている表現方式はどれか。',
+        choices: ['バイアス表現（127を加算したオフセットバイナリ表現）', '1の補数表現', '符号付き絶対値表現', 'BCD（2進化10進数）表現'],
+        answer: 0,
+        exp: 'IEEE 754 単精度の指数部は、実際の指数値にバイアス値「127」を加えた符号なし整数（0〜255）として格納する「バイアス表現」を採用しており、大小比較を容易にしています。'
+      },
+      {
+        category: 'design', difficulty: '鬼',
+        q: 'ある文字列をハフマン符号化するために、すべての符号語について「どの符号語も、他のより長い符号語の先頭部分（プレフィックス）と一致しない」ように割り当てる性質を何というか。',
+        choices: ['語頭条件（プレフィックス条件 / 瞬時復号可能性）', '標本化定理', 'ド・モルガンの法則', '局所参照性'],
+        answer: 0,
+        exp: '符号語同士の間に区切り文字を入れなくても、ビット列を先頭から読み進めるだけで一意に復号できるようにするための条件が「語頭条件（プレフィックス条件）」です。'
+      },
+      // --- 情報デザインとデジタル表現 追加問題② (20問) ---
+      {
+        category: 'design', difficulty: '初級',
+        q: '2進数の加算「1011 + 0110」を2進数のまま計算した結果はどれか。',
+        choices: ['10001', '1101', '1111', '10011'],
+        answer: 0,
+        exp: '10進数に直すと 1011₂ = 11、0110₂ = 6 なので、11 + 6 = 17 となります。17 = 16 + 1 = 2⁴ + 2⁰ なので、2進数では「10001」です。'
+      },
+      {
+        category: 'design', difficulty: '初級',
+        q: '16進数の「A5」を8ビットの2進数に変換したものはどれか。',
+        choices: ['10100101', '10110101', '11000101', '10101010'],
+        answer: 0,
+        exp: '16進数1桁は2進数4桁に対応します。A（10進数の10）= 1010、5 = 0101 なので、つなげて「10100101」となります。'
+      },
+      {
+        category: 'design', difficulty: '初級',
+        q: 'Webページのカラーコード指定において、「#000000」「#808080」「#FFFFFF」のように赤（R）・緑（G）・青（B）の値がすべて等しいときに表現される色はどれか。',
+        choices: ['無彩色（黒・灰色・白のグレースケール）', '鮮やかな赤色', '鮮やかな青色', '鮮やかな黄色'],
+        answer: 0,
+        exp: '光の三原色（RGB）が同じ比率で混ざると色味が打ち消し合い、明るさ（明度）だけが異なる無彩色（黒〜グレー〜白）になります。'
+      },
+      {
+        category: 'design', difficulty: '初級',
+        q: 'プレゼンテーションのスライド作成における基本原則「1スライド1メッセージ（ワンスライド・ワンメッセージ）」の意味として、最も適切なものはどれか。',
+        choices: ['1枚のスライドに複数の話題を詰め込まず、そのスライドで最も伝えたい結論や要点を1つに絞る', 'プレゼン全体を通してスライドは必ず1枚だけしか使ってはいけない', 'スライド内の文字数は必ず1文字だけにする', '同じスライドを最初から最後まで1回ずつ繰り返して合計2周発表する'],
+        answer: 0,
+        exp: '1枚のスライドに情報を詰め込みすぎると聞き手が要点を把握できなくなるため、1スライドにつき主張を1つに絞ることが情報デザインの基本です。'
+      },
+      {
+        category: 'design', difficulty: '初級',
+        q: 'レイアウトデザインの4大基本原則（近接・整列・反復・対比）のうち、「関連性の高い要素同士を近くに配置し、関連性の低い要素とは余白をとって離すことで情報のグループ化を図る原則」はどれか。',
+        choices: ['近接（Proximity）', '整列（Alignment）', '反復（Repetition）', '対比（Contrast）'],
+        answer: 0,
+        exp: '見出しと本文、写真とキャプションのように関連する要素を近づけて配置する原則を「近接（Proximity）」といいます。'
+      },
+      {
+        category: 'design', difficulty: '中級',
+        q: '2進数の小数「0.101」を10進数に変換した値はどれか。',
+        choices: ['0.625', '0.525', '0.75', '0.375'],
+        answer: 0,
+        exp: '小数点以下は右へ順に 2⁻¹(0.5), 2⁻²(0.25), 2⁻³(0.125) の重みを持ちます。1×0.5 + 0×0.25 + 1×0.125 = 0.625 となります。'
+      },
+      {
+        category: 'design', difficulty: '中級',
+        q: 'デジタル画像において、1画素あたり「8ビット」のデータ量を持つグレースケール画像で表現できる明るさ（階調）は何段階か。',
+        choices: ['256段階', '8段階', '64段階', '65,536段階'],
+        answer: 0,
+        exp: '8ビットでは 2⁸ = 256 通りの数値（0〜255）を表せるため、黒（0）から白（255）まで256段階の明るさを表現できます。'
+      },
+      {
+        category: 'design', difficulty: '中級',
+        q: '非圧縮のデジタル音声データにおいて、標本化周波数（サンプリング周波数）を2倍にし、さらに量子化ビット数も2倍にしたとき、1秒あたりのデータ量（ビットレート）は元の何倍になるか。',
+        choices: ['4倍', '2倍', '8倍', '16倍'],
+        answer: 0,
+        exp: 'ビットレート ＝ 標本化周波数 × 量子化ビット数 × チャネル数 で計算されるため、周波数2倍 × ビット数2倍 ＝ 4倍になります。'
+      },
+      {
+        category: 'design', difficulty: '中級',
+        q: '文字の大きさ（フォントサイズ）を表す単位「pt（ポイント）」と「px（ピクセル）」の違いに関する説明として、正しいものはどれか。',
+        choices: ['ptは印刷物で使われる物理的な長さの単位（1pt = 1/72インチ）であり、pxはディスプレイ画面上の画素数を基準とした単位である', 'ptはWeb専用でスマートフォンでしか使えず、pxは紙の新聞専用の単位である', '1pt と 1px はどんな解像度の画面でも常にまったく同じ物理的な大きさになる', 'ptは文字の色を表し、pxは文字の太さを表す単位である'],
+        answer: 0,
+        exp: 'DTP（印刷）では物理寸法の pt（1ポイント＝約0.35mm）が基準となり、Webやデジタル画面では画素単位の px が基準として用いられます。'
+      },
+      {
+        category: 'design', difficulty: '中級',
+        q: 'チラシやWebページを閲覧する際、人の視線が「左上 → 右上 → 左下 → 右下」とアルファベットの Z の字を描くように動く視覚心理の法則を何というか。',
+        choices: ['Zの法則', 'ムーアの法則', 'オームの法則', '大数の法則'],
+        answer: 0,
+        exp: '横書きのレイアウトでは視線が左上から右へ進み、左下へ移って右下へ抜ける「Zの法則」が働くため、左上に最重要情報、右下に問い合わせや行動ボタンを配置すると効果的です。'
+      },
+      {
+        category: 'design', difficulty: '上級',
+        q: '「8ビットの符号なし2進数」で表現できる最大値と、「8ビットの2の補数表現（符号付き整数）」で表現できる最大値の差はいくらか。',
+        choices: ['128', '127', '255', '1'],
+        answer: 0,
+        exp: '8ビット符号なし2進数の最大値は 11111111₂ = 255、8ビット2の補数表現の最大値は 01111111₂ = +127 です。その差は 255 - 127 = 128 となります。'
+      },
+      {
+        category: 'design', difficulty: '上級',
+        q: 'ディスプレイの「リフレッシュレート（単位：Hz）」と、動画ファイル自体の「フレームレート（単位：fps）」の違いとして正しいものはどれか。',
+        choices: ['リフレッシュレートはディスプレイが1秒間に画面を書き換える回数であり、フレームレートは動画データが1秒間に持つ静止画（コマ）の数である', 'リフレッシュレートは音声の標本化周波数であり、フレームレートは画像の解像度である', 'リフレッシュレートが 60Hz のディスプレイでは、120fps の動画を再生すると必ず2倍速の早送りになる', 'どちらも同じ意味であり、常に数値が完全に一致していなければ再生できない'],
+        answer: 0,
+        exp: 'フレームレート（fps）はコンテンツ側のコマ数、リフレッシュレート（Hz）は表示装置（モニター）側の描画更新頻度を表します。'
+      },
+      {
+        category: 'design', difficulty: '上級',
+        q: 'Webアクセシビリティの国際基準（WCAG）において、背景色と文字色の「コントラスト比（輝度比）」を十分に確保する主な目的はどれか。',
+        choices: ['弱視者や加齢により視力が低下した高齢者、また屋外の強い太陽光下でも文字を明瞭に判読できるようにするため', '画像のファイルサイズを自動的に半分に圧縮するため', 'カラープリンタで印刷する際のインク消費量をゼロにするため', '検索エンジンのランキングを無条件で1位にするため'],
+        answer: 0,
+        exp: '薄いグレーの背景に白文字のような低コントラスト配色は視覚特性によって全く読めなくなるため、WCAGでは通常文字で 4.5:1 以上のコントラスト比を推奨しています。'
+      },
+      {
+        category: 'design', difficulty: '上級',
+        q: 'ランレングス符号化によるデータ圧縮が「高い効果を発揮する画像」と、「かえってデータ量が増加してしまう画像」の正しい組み合わせはどれか。',
+        choices: ['高圧縮できる：白黒の図面や単純なロゴ画像 ／ データが増える：細かな模様や自然風景の写真', '高圧縮できる：自然風景のフルカラー写真 ／ データが増える：白一色の塗りつぶし画像', 'どちらも必ず元のデータ量の 10% 以下に圧縮できる', 'ランレングス符号化は音声専用であり、画像には一切適用できない'],
+        answer: 0,
+        exp: 'ランレングス法は「同じ値が連続する長さ」を記録するため、単色が長く続くイラストやFAX画像には極めて有効ですが、1画素ごとに色が変化する写真では「値＋個数(1)」のペアが増えて逆効果になります。'
+      },
+      {
+        category: 'design', difficulty: '上級',
+        q: '文字コード規格「ASCII」において、大文字のアルファベット \'A\' が10進数で 65（16進数 0x41）であるとき、大文字の \'G\' を表す10進数のコード番号はいくらか。',
+        choices: ['71', '70', '72', '97'],
+        answer: 0,
+        exp: 'ASCIIコードでは A(65), B(66), C(67), D(68), E(69), F(70), G(71) とアルファベット順に連続した番号が割り当てられています。'
+      },
+      {
+        category: 'design', difficulty: '鬼',
+        q: '情報理論の創始者クロード・シャノンが示した「通信路符号化定理（シャノンの第2基本定理）」が述べる通信の限界に関する説明として、正しいものはどれか。',
+        choices: ['雑音のある通信路であっても、情報伝送速度が通信路容量 C 以下であれば、適切な誤り訂正符号を用いることで伝送誤り率を限りなく 0 に近づけることができる', '雑音が少しでも存在する通信路では、どんなに速度を落としても誤り率を 50% 未満にすることは理論上不可能である', '通信路の帯域幅を広げれば、電力がゼロでも無限大の速度でデータを送信できる', '誤り検出符号を付加すると、元のデータよりも必ずファイルサイズが小さくなる'],
+        answer: 0,
+        exp: '通信路の帯域幅 B と信号対雑音比 S/N で決まる限界速度（通信路容量 C）以内であれば、適切な誤り訂正符号を用いることで誤り率を限りなくゼロに近づけられることを示したのがシャノンの通信路符号化定理です。'
+      },
+      {
+        category: 'design', difficulty: '鬼',
+        q: 'JPEG形式の画像圧縮において、画像を8×8画素のブロックに分割して空間周波数成分に変換する「離散コサイン変換（DCT）」を行った後、高圧縮を実現するために利用している人間の視覚特性はどれか。',
+        choices: ['明るさの急激な変化（高い周波数成分・細かなディテール）に対しては鈍感で、緩やかな変化（低い周波数成分）には敏感であるという特性', '赤色と青色はまったく認識できず、緑色の明るさしか知覚できないという特性', '画面の左半分しか見えず、右半分の画素はすべて削除しても気づかないという特性', '静止画よりも動画の方が解像度を低く感じるという特性'],
+        answer: 0,
+        exp: 'DCTで周波数領域に変換したあと、人間の目が気づきにくい高周波成分の量子化ステップを粗くして情報を削ることで、見た目の違和感を抑えつつ高圧縮を実現しています。'
+      },
+      {
+        category: 'design', difficulty: '鬼',
+        q: '音の高さ（周波数）に関する人間の知覚特性とデジタル表現において、「1オクターブ高い音」とは元の音に対してどのような関係にあるか。',
+        choices: ['周波数がちょうど 2倍 になる（例：基準音 ラ＝440Hz の1オクターブ上は 880Hz）', '周波数が +100Hz だけ加算される（例：440Hz の1オクターブ上は 540Hz）', '音の振幅（デシベル）が 2倍 になり、周波数は変わらない', '標本化周波数が半分になり、量子化ビット数が 2倍 になる'],
+        answer: 0,
+        exp: '人間の聴覚は周波数の比率（対数スケール）で音程を知覚するため、周波数が2倍になるごとに1オクターブ高く聞こえます。'
+      },
+      {
+        category: 'design', difficulty: '鬼',
+        q: '表現できる色数や階調数が限られたディスプレイやプリンタで、ある画素を近似色で表現した際に生じた「本来の色との誤差」を周囲の未処理画素へ分配することで、全体として滑らかな階調や中間色を疑似的に再現する画像処理手法を何というか。',
+        choices: ['誤差拡散法（ディザリング）', 'ランレングス符号化', 'ハフマン符号化', 'パケットフィルタリング'],
+        answer: 0,
+        exp: '白黒2値プリンタで写真の濃淡を点の密度で表現する際などに使われる、量子化誤差を近傍画素に分散させる手法が「誤差拡散法（フロイド＝スタインバーグ法など）」です。'
+      },
+      {
+        category: 'design', difficulty: '鬼',
+        q: '情報理論の創始者クロード・シャノンが示した「通信路符号化定理（シャノン＝ハートレーの定理）」が述べる通信の限界に関する説明として、正しいものはどれか。',
+        choices: ['雑音のある通信路であっても、情報伝送速度が通信路容量 C 以下であれば、適切な誤り訂正符号を用いることで伝送誤り率を限りなく 0 に近づけることができる', '雑音が少しでも存在する通信路では、どんなに速度を落としても誤り率を 50% 未満にすることは理論上不可能である', '通信路の帯域幅を広げれば、電力がゼロでも無限大の速度でデータを送信できる', '誤り検出符号を付加すると、元のデータよりも必ずファイルサイズが小さくなる'],
+        answer: 0,
+        exp: '通信路の帯域幅 B と信号対雑音比 S/N で決まる限界速度（通信路容量 C）以内であれば、符号化によって誤りのない信頼性の高い通信が可能であることを示したのがシャノンの通信路符号化定理です。'
+      },
+
+      // --- コンピュータとプログラム (programming) ---
+      {
+        category: 'programming', difficulty: '初級',
+        q: 'コンピュータの五大装置に含まれないものはどれか。',
+        choices: ['通信装置', '制御装置', '演算装置', '主記憶装置'],
+        answer: 0,
+        exp: 'コンピュータの五大装置は「入力装置」「出力装置」「記憶装置」「演算装置」「制御装置」の5つです（演算装置と制御装置を合わせてCPUと呼びます）。'
+      },
+      {
+        category: 'programming', difficulty: '初級',
+        q: 'アルゴリズムの3つの基本制御構造として正しい組み合わせはどれか。',
+        choices: ['順次構造・選択（分岐）構造・反復（繰り返し）構造', '入力構造・演算構造・出力構造', '配列構造・スタック構造・キュー構造', '暗号構造・圧縮構造・復号構造'],
+        answer: 0,
+        exp: '構造化プログラミングの基本制御構造は「順次」「選択（条件分岐）」「反復（ループ）」の3つであり、あらゆるアルゴリズムはこの組み合わせで記述できます。'
+      },
+      {
+        category: 'programming', difficulty: '初級',
+        q: '次のプログラムを実行したとき、画面に表示される値はどれか。',
+        code: 'a = 5\nb = 3\na = a + b\nb = a * 2\n表示する(b)',
+        choices: ['16', '11', '10', '6'],
+        answer: 0,
+        exp: '3行目で a に 5 + 3 = 8 が代入され、4行目で b に 8 * 2 = 16 が代入されるため、表示される値は 16 です。'
+      },
+      {
+        category: 'programming', difficulty: '初級',
+        q: '主記憶装置（RAM）の記憶内容を保持するために、電源を切るとデータが消えてしまう性質を何というか。',
+        choices: ['揮発性', '不揮発性', '冗長性', '可用性'],
+        answer: 0,
+        exp: 'DRAMなどの主記憶装置は電力供給が絶たれると記憶内容が消える「揮発性メモリ」であり、SSDやフラッシュメモリは電源を切っても消えない「不揮発性メモリ」です。'
+      },
+      {
+        category: 'programming', difficulty: '初級',
+        q: 'CPUが処理を行う際の動作タイミングを合わせる基準信号の速さを表し、単位に「Hz（ヘルツ）」が用いられる指標はどれか。',
+        choices: ['クロック周波数', 'スループット', 'レスポンスタイム', 'バンド幅'],
+        answer: 0,
+        exp: '1秒間に何回クロック信号が発生するかを表すのがクロック周波数（例：3.2 GHz ＝ 1秒間に32億回）であり、値が大きいほど高速に命令を実行できます。'
+      },
+      {
+        category: 'programming', difficulty: '初級',
+        q: '次のプログラムを実行したとき、表示される値はどれか。（配列の添字は0から始まるものとする）',
+        code: 'A = [10, 20, 30, 40]\nx = A[1] + A[3]\n表示する(x)',
+        choices: ['60', '40', '50', '70'],
+        answer: 0,
+        exp: '添字が0から始まるため、A[0]=10, A[1]=20, A[2]=30, A[3]=40 です。よって x = 20 + 40 = 60 となります。'
+      },
+      {
+        category: 'programming', difficulty: '初級',
+        q: 'Windows、macOS、Linux、iOSなどの「OS（基本ソフトウェア）」の主な役割として、最も適切なものはどれか。',
+        choices: ['ハードウェア（CPU・メモリ・入出力装置）を管理し、アプリケーションソフトに共通の実行環境を提供する', '表計算や文書作成、画像編集などの具体的な業務処理を直接行う', 'WebサイトのHTMLファイルを検索エンジンに登録する', 'アナログ音声をデジタル信号に変換する専用回路を制御する'],
+        answer: 0,
+        exp: 'OSはハードウェア資源（メモリ管理・プロセス管理・ファイル管理・デバイス制御）を抽象化し、アプリが動作するための基盤を提供する基本ソフトウェアです。'
+      },
+      {
+        category: 'programming', difficulty: '中級',
+        q: 'データを「後に入れたものから先に取り出す（LIFO: Last-In, First-Out）」データ構造はどれか。',
+        choices: ['スタック（Stack）', 'キュー（Queue）', '配列（Array）', 'ハッシュテーブル'],
+        answer: 0,
+        exp: '積み上げた本のように最後に入れたデータを最初に取り出す構造は「スタック（LIFO）」、レジの行列のように先に入れたデータを先に取り出す構造は「キュー（FIFO）」です。'
+      },
+      {
+        category: 'programming', difficulty: '中級',
+        q: '昇順に整列された1,000個のデータから目的の値を「二分探索法（バイナリサーチ）」で探すとき、最大比較回数は約何回か。',
+        choices: ['10回', '500回', '1,000回', '100回'],
+        answer: 0,
+        exp: '二分探索法は1回の比較ごとに探索範囲が半分になるため、2¹⁰ = 1024 より、1,000個のデータでも最大10回程度の比較で必ず見つかります。'
+      },
+      {
+        category: 'programming', difficulty: '中級',
+        q: '次のプログラムを実行したとき、変数 sum の最終的な値はいくらか。',
+        code: 'sum = 0\ni を 1 から 5 まで 1 ずつ増やしながら繰り返す:\n    もし i % 2 == 1 ならば:\n        sum = sum + i\n表示する(sum)',
+        choices: ['9', '6', '15', '5'],
+        answer: 0,
+        exp: 'i % 2 == 1 は奇数判定です。1から5までの奇数は 1, 3, 5 なので、sum = 1 + 3 + 5 = 9 となります。'
+      },
+      {
+        category: 'programming', difficulty: '中級',
+        q: '要素数 100 の未整列の配列から、先頭から順に目的の値を探す「線形探索法」でデータを検索するとき、目的のデータが存在する場合の平均比較回数は約何回か。',
+        choices: ['約 50 回', '約 7 回', '100 回', '1 回'],
+        answer: 0,
+        exp: '要素数 n の配列に対する線形探索法では、最小1回、最大 n 回、平均ではおよそ n/2 回（100個なら約50回）の比較が必要になります。'
+      },
+      {
+        category: 'programming', difficulty: '中級',
+        q: '空の「キュー（待ち行列）」に対して、次の操作を順に行ったとき、最後に取り出されるデータはどれか。',
+        code: '1. enqueue("A")\n2. enqueue("B")\n3. dequeue()\n4. enqueue("C")\n5. dequeue()',
+        choices: ['"B"', '"A"', '"C"', 'エラー（空）'],
+        answer: 0,
+        exp: 'キューは先入れ先出し（FIFO）です。1で[A]、2で[A, B]、3で先頭の"A"を取り出し残りは[B]、4で[B, C]、5で先頭の"B"が取り出されます。'
+      },
+      {
+        category: 'programming', difficulty: '中級',
+        q: '次のプログラムを実行したとき、変数 count の最終的な値はいくらか。',
+        code: 'count = 0\ni を 1 から 3 まで 1 ずつ増やしながら繰り返す:\n    j を 1 から 4 まで 1 ずつ増やしながら繰り返す:\n        もし (i + j) % 3 == 0 ならば:\n            count = count + 1\n表示する(count)',
+        choices: ['4', '3', '5', '12'],
+        answer: 0,
+        exp: '(i, j)の12通りのうち、i + j が3の倍数になるのは (1,2)=3, (2,1)=3, (2,4)=6, (3,3)=6 の4通りです。'
+      },
+      {
+        category: 'programming', difficulty: '中級',
+        q: '1ビットの2進数 A と B を足し合わせる「半加算器（ハーフアダー）」において、「桁上がり（Carry）」を求める論理ゲートと「和（Sum）」を求める論理ゲートの正しい組み合わせはどれか。',
+        choices: ['桁上がり：AND回路 ／ 和：XOR回路', '桁上がり：OR回路 ／ 和：AND回路', '桁上がり：XOR回路 ／ 和：OR回路', '桁上がり：NOT回路 ／ 和：NAND回路'],
+        answer: 0,
+        exp: 'A=1 かつ B=1 のときだけ桁上がり（10₂の1）が立つため桁上がりは AND回路、1の位の和はどちらか一方だけが1のとき1になるため XOR回路で実現します。'
+      },
+      {
+        category: 'programming', difficulty: '上級',
+        q: '次の配列 A に対して「バブルソート」を行い、隣接要素の大小比較・交換を左端から右端まで1周（第1パス）だけ実行した後の配列はどれか。（昇順ソート）',
+        code: 'A = [4, 2, 5, 1, 3]',
+        choices: ['[2, 4, 1, 3, 5]', '[1, 2, 4, 5, 3]', '[2, 1, 3, 4, 5]', '[1, 2, 3, 4, 5]'],
+        answer: 0,
+        exp: '左から順に比較交換します：(4,2)→[2,4,5,1,3]、(4,5)→そのまま、(5,1)→[2,4,1,5,3]、(5,3)→[2,4,1,3,5]。1周目で最大値5が右端に確定します。'
+      },
+      {
+        category: 'programming', difficulty: '上級',
+        q: '論理回路において、2つの入力 A, B のうち「どちらか一方だけが 1 のときに出力が 1 になり、両方 0 または両方 1 のときは出力が 0 になる」ゲートはどれか。',
+        choices: ['XOR（排他的論理和）回路', 'NAND（否定論理積）回路', 'NOR（否定論理和）回路', 'AND（論理積）回路'],
+        answer: 0,
+        exp: '入力が異なるときに1を出力するのがXOR（排他的論理和）回路です。半加算器の「和（桁上がりなし）」や暗号処理などで重要な役割を果たします。'
+      },
+      {
+        category: 'programming', difficulty: '上級',
+        q: '配列の整列アルゴリズムのうち、「未整列の部分から最小値（または最大値）を探し出し、未整列部分の先頭要素と交換する」操作を繰り返すアルゴリズムはどれか。',
+        choices: ['選択ソート（単純選択法）', '挿入ソート（単純挿入法）', 'クイックソート', 'マージソート'],
+        answer: 0,
+        exp: '未整列区間から最小値を選んで先頭と交換していくのが「選択ソート」、整列済み区間の適切な位置に要素を差し込んでいくのが「挿入ソート」です。'
+      },
+      {
+        category: 'programming', difficulty: '上級',
+        q: '乱数を用いて「0以上1未満の乱数 (x, y) を N 回発生させ、x² + y² <= 1 を満たした回数 M を数える」シミュレーションを行った。この結果から円周率 π の近似値を求める式はどれか。',
+        choices: ['4 × M / N', 'M / N', '2 × M / N', 'N / M'],
+        answer: 0,
+        exp: '1辺が1の正方形（面積1）の中に、半径1の四分円（面積 π/4）が収まっています。点が入る確率 M/N ≒ π/4 となるため、π ≒ 4 × M / N で近似できます（モンテカルロ法）。'
+      },
+      {
+        category: 'programming', difficulty: '上級',
+        q: '次の「ユークリッドの互除法」のプログラムに a = 84, b = 60 を与えたとき、whileループの本体は何回実行されるか。',
+        code: 'while b != 0:\n    r = a % b\n    a = b\n    b = r\n表示する(a)',
+        choices: ['3回', '2回', '4回', '1回'],
+        answer: 0,
+        exp: '1回目(b=60): r=24, a=60, b=24。2回目(b=24): r=12, a=24, b=12。3回目(b=12): r=0, a=12, b=0。b=0となりループ終了（計3回実行、最大公約数は12）。'
+      },
+      {
+        category: 'programming', difficulty: '上級',
+        q: 'CPU内部にある高速・小容量の「キャッシュメモリ」の役割と動作原理に関する説明として、正しいものはどれか。',
+        choices: ['CPUと主記憶装置の処理速度の差（ボトルネック）を埋めるため、使用頻度の高いデータや命令を一時的に保持する', '電源を切っても消えないように、OSやアプリケーションのプログラムを永続的に保存する', '主記憶装置の容量が不足した際に、SSDの一部を主記憶の代わりに使う仮想記憶技術である', 'キーボードやマウスからの割り込み信号を優先順位付けしてCPUに伝える'],
+        answer: 0,
+        exp: '高速なCPUと比較的低速な主記憶装置（DRAM）の速度差を補うため、CPU内部にSRAMで構成された超高速なキャッシュメモリを配置し、プログラムの局所性を利用して高速化します。'
+      },
+      {
+        category: 'programming', difficulty: '上級',
+        q: '現象の本質的な要素を抽出し、数式や図、プログラムなどで表現することを「モデル化」という。次のうち「確率モデル」に分類されるものはどれか。',
+        choices: ['乱数を用いてコンビニのレジに並ぶ客の到着間隔や待ち時間を再現する待ち行列モデル', '初速度と重力加速度から放物運動の軌道を方程式で計算する物理モデル', '単利・複利の計算式を用いて将来の預金残高を算出する金融モデル', 'オームの法則 V = IR を用いて回路の電流値を求める電気モデル'],
+        answer: 0,
+        exp: '入力が同じなら常に同じ結果になるものが「確定モデル（物理・複利・オームの法則など）」、サイコロや乱数など偶然の要素を含むものが「確率モデル」です。'
+      },
+      {
+        category: 'programming', difficulty: '鬼',
+        q: '次の再帰関数 f(n) について、f(5) を呼び出したときの戻り値はいくらか。',
+        code: '関数 f(n):\n    もし n <= 1 ならば:\n        1 を返す\n    それ以外:\n        n + f(n - 2) を返す',
+        choices: ['9', '15', '6', '8'],
+        answer: 0,
+        exp: 'f(5) = 5 + f(3) = 5 + (3 + f(1)) = 5 + 3 + 1 = 9 となります。再帰の終了条件（n <= 1 で 1 を返す）を正確にトレースすることがポイントです。'
+      },
+      {
+        category: 'programming', difficulty: '鬼',
+        q: '次の逆ポーランド記法（後置記法）で表された数式を計算した結果はいくらか。',
+        code: '3  4  +  5  2  -  *',
+        choices: ['21', '17', '27', '13'],
+        answer: 0,
+        exp: 'スタックで処理すると、「3 4 +」で 7、「5 2 -」で 3 となり、最後に「7 3 *」で 7 × 3 = 21 となります（通常の中置記法では (3 + 4) × (5 - 2)）。'
+      },
+      {
+        category: 'programming', difficulty: '鬼',
+        q: '要素数 n の配列に対するアルゴリズムの平均計算量のオーダー表記のうち、n が十分大きいときに最も高速に動作するものはどれか。',
+        choices: ['O(log n)', 'O(n)', 'O(n log n)', 'O(n² )'],
+        answer: 0,
+        exp: '計算量の増加が緩やかな順（高速な順）に、O(1) < O(log n) < O(n) < O(n log n) < O(n²) < O(2ⁿ) となります。'
+      },
+      {
+        category: 'programming', difficulty: '鬼',
+        q: '分割統治法を用いた整列アルゴリズム「クイックソート」に関する記述として、正しいものはどれか。',
+        choices: ['基準値（ピボット）を決め、それより小さい要素と大きい要素に分割する処理を再帰的に繰り返し、平均計算量は O(n log n) である', '常に隣接する2要素を比較・交換するため、どんな入力データに対しても計算量は O(n²) になる', 'データを分割せず先頭から順に挿入していくため、最悪計算量は O(log n) である', '追加の作業用配列を必ずデータと同じサイズだけ確保する必要があり、平均計算量は O(n) である'],
+        answer: 0,
+        exp: 'クイックソートはピボットを基準に配列を左右に分割して再帰的にソートする高速なアルゴリズムで、平均計算量は O(n log n) です（ピボットの選び方が極端に偏った場合の最悪計算量は O(n²)）。'
+      },
+      {
+        category: 'programming', difficulty: '鬼',
+        q: '論理変数 A, B について、論理式「NOT (A AND B) AND (A OR B)」と常に同じ真理値を返す論理式はどれか。（ANDは論理積、ORは論理和、NOTは否定を表す）',
+        choices: ['A XOR B（排他的論理和）', 'A AND B（論理積）', 'A OR B（論理和）', 'NOT (A OR B)（否定論理和）'],
+        answer: 0,
+        exp: '(A, B) = (0,0)→1 AND 0 = 0、(0,1)→1 AND 1 = 1、(1,0)→1 AND 1 = 1、(1,1)→0 AND 1 = 0 となり、「AとBが異なるときだけ1」になるため A XOR B と完全に一致します。'
+      },
+      {
+        category: 'programming', difficulty: '鬼',
+        q: '主記憶装置の容量を超えるプログラムを実行するために、補助記憶装置の一部を主記憶のように扱う「仮想記憶（ページング方式）」において、ページフォールトが頻繁に発生しCPUの処理効率が極端に低下する現象を何というか。',
+        choices: ['スラッシング', 'デッドロック', 'フラグメンテーション', 'スプーリング'],
+        answer: 0,
+        exp: '物理メモリが不足している状態で多数のプロセスを同時に動かすと、主記憶と補助記憶の間のページイン・ページアウトばかりが起きて処理が進まなくなる「スラッシング」が発生します。'
+      },
+      {
+        category: 'programming', difficulty: '鬼',
+        q: '大きさの異なる n 枚の円盤を別の棒へ移すパズル「ハノイの塔」の最小手数を求める再帰関数 H(n) = 2 × H(n - 1) + 1（ただし H(1) = 1）において、円盤が 5枚（n = 5）のときの最小移動回数は何回か。',
+        choices: ['31回', '15回', '32回', '25回'],
+        answer: 0,
+        exp: 'H(1)=1, H(2)=3, H(3)=7, H(4)=15, H(5)=31 となります（一般項は 2ⁿ - 1）。'
+      },
+      // --- コンピュータとプログラム 追加問題 (32問) ---
+      {
+        category: 'programming', difficulty: '初級',
+        q: 'CPU（中央処理装置）を構成する2つの主要な装置の組み合わせはどれか。',
+        choices: ['制御装置と演算装置', '入力装置と出力装置', '主記憶装置と補助記憶装置', 'LANカードとグラフィックボード'],
+        answer: 0,
+        exp: 'CPUは、命令を取り出して解読し各装置に指示を出す「制御装置」と、四則演算や論理演算を行う「演算装置」で構成されています。'
+      },
+      {
+        category: 'programming', difficulty: '初級',
+        q: '次のプログラムを実行したとき、表示される文字列はどれか。',
+        code: 'score = 78\nもし score >= 80 ならば:\n    表示する("優")\nそうでなくもし score >= 60 ならば:\n    表示する("良")\nそれ以外:\n    表示する("可")',
+        choices: ['"良"', '"優"', '"可"', '何も表示されない'],
+        answer: 0,
+        exp: 'score は 78 なので、最初の条件（80以上）は偽となり、次の条件（60以上）が真となるため「"良"」が表示されます。'
+      },
+      {
+        category: 'programming', difficulty: '初級',
+        q: '次のプログラムを実行したとき、変数 x の最終的な値はいくらか。',
+        code: 'x = 1\ni を 1 から 4 まで 1 ずつ増やしながら繰り返す:\n    x = x * 2\n表示する(x)',
+        choices: ['16', '8', '4', '32'],
+        answer: 0,
+        exp: 'ループが4回実行され、x の値は 1 → 2 → 4 → 8 → 16 と変化します。'
+      },
+      {
+        category: 'programming', difficulty: '初級',
+        q: '人間が理解しやすいプログラミング言語（PythonやJavaScriptなど）で書かれたソースコードを、コンピュータが直接実行できる機械語に一括して翻訳するソフトウェアを何というか。',
+        choices: ['コンパイラ', 'デバッガ', 'テキストエディタ', 'デバイスドライバ'],
+        answer: 0,
+        exp: 'ソースコード全体を事前に機械語へ一括変換するのが「コンパイラ」、1行ずつ解釈しながら実行するのが「インタプリタ」です。'
+      },
+      {
+        category: 'programming', difficulty: '初級',
+        q: '補助記憶装置として広く使われている「SSD」が、従来の「HDD（ハードディスクドライブ）」と比べて優れている特徴として、最も適切なものはどれか。',
+        choices: ['機械的な駆動部品（磁気ディスクや回転モーター）がないため、データの読み書きが高速で衝撃に強い', '1バイトあたりの記憶単価がHDDよりも圧倒的に安く、大容量データの長期保管に向いている', '主記憶装置（DRAM）よりもさらに高速であるため、CPU内部のレジスタの代わりとして使われる', '電源を切ると記憶内容がすべて消去されるため、セキュリティが極めて高い'],
+        answer: 0,
+        exp: 'SSDはフラッシュメモリ（半導体）を用いており、磁気ディスクを回転させるHDDに比べて読み書き速度が速く、静音性や耐衝撃性に優れています。'
+      },
+      {
+        category: 'programming', difficulty: '初級',
+        q: '変数 a = 10 と変数 b = 20 の値を入れ替える（スワップする）ために作業用変数 temp を使うとき、空欄 [ ア ] に入る正しい代入文はどれか。',
+        code: 'temp = a\na = b\n[ ア ]',
+        choices: ['b = temp', 'a = temp', 'temp = b', 'b = a'],
+        answer: 0,
+        exp: '最初に temp に元の a の値（10）を退避させ、a に b（20）を上書きしたあと、b に退避しておいた temp（10）を代入することで値の交換が完了します。'
+      },
+      {
+        category: 'programming', difficulty: '初級',
+        q: '同じデータ型の複数の値を1つの変数名と添字（インデックス）でまとめて管理できるデータ構造を何というか。',
+        choices: ['配列（リスト）', 'フローチャート', 'プロトコル', '画素'],
+        answer: 0,
+        exp: '多数のデータ（例：クラス40人分のテストの点数）を番号（添字）付きで効率よく扱えるデータ構造が「配列」です。'
+      },
+      {
+        category: 'programming', difficulty: '初級',
+        q: '次のプログラムにおいて、割った余りを求める演算子「%」を使ったとき、表示される値はどれか。',
+        code: 'a = 17\nb = 5\n表示する(a % b)',
+        choices: ['2', '3', '3.4', '12'],
+        answer: 0,
+        exp: '17 ÷ 5 = 3 余り 2 なので、剰余演算子「%」の結果は「2」になります。'
+      },
+      {
+        category: 'programming', difficulty: '中級',
+        q: '論理演算における「ド・モルガンの法則」として、常に成り立つ等式はどれか。（NOTは否定、ANDは論理積、ORは論理和を表す）',
+        choices: ['NOT (A AND B) = (NOT A) OR (NOT B)', 'NOT (A AND B) = (NOT A) AND (NOT B)', 'NOT (A OR B) = (NOT A) OR (NOT B)', 'A AND (B OR C) = (A OR B) AND (A OR C)'],
+        answer: 0,
+        exp: 'ド・モルガンの法則では、全体の否定（NOT）を中に入れると AND と OR が反転します：NOT(A AND B) = (NOT A) OR (NOT B)、NOT(A OR B) = (NOT A) AND (NOT B)。'
+      },
+      {
+        category: 'programming', difficulty: '中級',
+        q: '次のプログラムを実行したとき、表示される値はどれか。',
+        code: '関数 calc(x, y):\n    戻り値 = x * 2 + y\n    戻り値 を返す\n\nans = calc(4, 5) + calc(2, 1)\n表示する(ans)',
+        choices: ['18', '13', '15', '21'],
+        answer: 0,
+        exp: 'calc(4, 5) = 4×2 + 5 = 13、calc(2, 1) = 2×2 + 1 = 5 となり、ans = 13 + 5 = 18 です。'
+      },
+      {
+        category: 'programming', difficulty: '中級',
+        q: '関数（サブルーチン）の内部で定義された「ローカル変数」の特徴として、正しいものはどれか。',
+        choices: ['その関数が実行されている間だけ有効であり、関数の外側から直接参照したり書き換えたりすることはできない', 'プログラムのどこからでも自由に参照・変更でき、プログラムが終了するまで値が保持される', '一度値を代入すると、プログラム実行中に二度と値を変更できない定数になる', '配列の添字としてしか使用することができない'],
+        answer: 0,
+        exp: '変数が有効な範囲を「スコープ」といい、関数内で宣言されたローカル変数はその関数内でのみ有効なため、他の関数との変数名の衝突を防げます。'
+      },
+      {
+        category: 'programming', difficulty: '中級',
+        q: '昇順に整列された配列 A = [3, 8, 12, 19, 25, 31, 40] から、二分探索法で値「31」を探すとき、最初に中央要素として比較される値はどれか。',
+        choices: ['19', '12', '25', '31'],
+        answer: 0,
+        exp: '要素数は7個（添字0〜6）なので、真ん中の添字は (0 + 6) ÷ 2 = 3 となり、最初に A[3] = 19 と比較します。'
+      },
+      {
+        category: 'programming', difficulty: '中級',
+        q: '現実の複雑な現象から本質的な要素だけを抜き出して数式や図・ルールで表現することを「モデル化」といい、そのモデルを使ってコンピュータ上で実験・予測を行うことを何というか。',
+        choices: ['シミュレーション', 'コンパイル', 'デバッグ', 'マイグレーション'],
+        answer: 0,
+        exp: '気象予測や交通流解析、感染症の拡大予測など、現実には実験が困難・危険な現象をモデル上で模擬実験する手法が「シミュレーション」です。'
+      },
+      {
+        category: 'programming', difficulty: '中級',
+        q: '次のプログラムを実行したとき、配列 A の中身はどうなるか。（配列の添字は0から始まるものとする）',
+        code: 'A = [5, 1, 8, 3, 6]\nm = A[0]\ni を 1 から 4 まで 1 ずつ増やしながら繰り返す:\n    もし A[i] > m ならば:\n        m = A[i]\n表示する(m)',
+        choices: ['8', '1', '5', '6'],
+        answer: 0,
+        exp: '配列の0番目を暫定の最大値 m にセットし、1番目から最後まで順に比較してより大きい値が見つかれば m を更新する「最大値探索」のアルゴリズムです。最大値の 8 が表示されます。'
+      },
+      {
+        category: 'programming', difficulty: '中級',
+        q: 'WebブラウザでWebページを閲覧する際、「戻る」ボタンをクリックすると直前に見ていたページへ順に戻ることができる。この履歴管理の仕組みに最も適したデータ構造はどれか。',
+        choices: ['スタック（LIFO：後入れ先出し）', 'キュー（FIFO：先入れ先出し）', '二分探索木', '単方向リスト'],
+        answer: 0,
+        exp: '最も新しく訪れたページ（最後に入れたデータ）から順に取り出して戻るため、後入れ先出し（LIFO）の「スタック」が適しています。'
+      },
+      {
+        category: 'programming', difficulty: '中級',
+        q: '論理回路において、入力が 1 のときに出力が 0 になり、入力が 0 のときに出力が 1 になる論理ゲートはどれか。',
+        choices: ['NOT（否定）回路', 'AND（論理積）回路', 'OR（論理和）回路', 'XOR（排他的論理和）回路'],
+        answer: 0,
+        exp: '入力信号を反転させるゲートが NOT（インバータ）回路です。'
+      },
+      {
+        category: 'programming', difficulty: '上級',
+        q: '下位桁からの桁上がり（Cin）を含めて3つの1ビット（A, B, Cin）を足し合わせ、和（S）と上位桁への桁上がり（Cout）を出力する回路を何というか。',
+        choices: ['全加算器（フルアダー）', '半加算器（ハーフアダー）', 'マルチプレクサ', 'フリップフロップ'],
+        answer: 0,
+        exp: '半加算器2つとOR回路1つを組み合わせて構成され、下位からの桁上がり（Cin）も考慮して加算できる回路が「全加算器（フルアダー）」です。'
+      },
+      {
+        category: 'programming', difficulty: '上級',
+        q: '次の配列 A に対して「挿入ソート（昇順）」を行い、左から3番目の要素（A[2] = 1）を左側の整列済み部分 [2, 5] の適切な位置に挿入した直後の配列はどれか。',
+        code: 'A = [2, 5, 1, 4, 3]',
+        choices: ['[1, 2, 5, 4, 3]', '[1, 2, 3, 4, 5]', '[2, 1, 5, 4, 3]', '[1, 5, 2, 4, 3]'],
+        answer: 0,
+        exp: '整列済み区間 [2, 5] に対して次の要素 1 を比較すると、5 や 2 よりも小さいため先頭に挿入され、[1, 2, 5, 4, 3] となります。'
+      },
+      {
+        category: 'programming', difficulty: '上級',
+        q: '次の配列 A に対して「選択ソート（昇順）」を行い、未整列部分から最小値を見つけて先頭要素と交換する操作を2回実行した直後の配列はどれか。',
+        code: 'A = [4, 2, 5, 1, 3]',
+        choices: ['[1, 2, 5, 4, 3]', '[1, 2, 3, 4, 5]', '[2, 4, 1, 3, 5]', '[1, 4, 2, 5, 3]'],
+        answer: 0,
+        exp: '1回目：全体の最小値 1 を A[0] の 4 と交換 → [1, 2, 5, 4, 3]。2回目：残り [2, 5, 4, 3] の最小値 2 はすでに A[1] にあるためそのまま → [1, 2, 5, 4, 3]。'
+      },
+      {
+        category: 'programming', difficulty: '上級',
+        q: '2つの自然数 a, b の最大公約数をユークリッドの互除法で求めた結果が G であった。このとき、a と b の「最小公倍数 L」を求める計算式として正しいものはどれか。',
+        choices: ['(a × b) ÷ G', '(a + b) ÷ G', 'a × b × G', 'G ÷ (a × b)'],
+        answer: 0,
+        exp: '2つの自然数の積は「最大公約数 × 最小公倍数（a × b = G × L）」に等しいため、最小公倍数 L = (a × b) ÷ G で効率よく求められます。'
+      },
+      {
+        category: 'programming', difficulty: '上級',
+        q: '2以上 N 以下のすべての素数を効率よく見つけ出すアルゴリズム「エラトステネスのふるい」において、合成数の倍数を消去していく操作は、最大でどの数値の倍数まで調べれば完了するか。',
+        choices: ['√N（Nの平方根）以下の素数まで', 'N ÷ 2 以下のすべての整数まで', 'N - 1 まで', 'log₂ N まで'],
+        answer: 0,
+        exp: 'N以下の合成数は必ず √N 以下の素因数を持つため、√N 以下の素数の倍数をふるい落とした時点で残った数はすべて素数であることが確定します。'
+      },
+      {
+        category: 'programming', difficulty: '上級',
+        q: 'CPUが1つの命令を実行する際の基本的な処理サイクル（命令実行サイクル）の正しい順序はどれか。',
+        choices: ['命令フェッチ（取り出し） → 命令デコード（解読） → オペランド読み出し → 命令実行（エグゼキュート）', '命令実行 → 命令デコード → 命令フェッチ → 結果書き込み', '命令デコード → 命令実行 → 命令フェッチ → 電源切断', 'オペランド読み出し → 命令実行 → 命令フェッチ → 命令デコード'],
+        answer: 0,
+        exp: '主記憶から命令を取り出し（フェッチ）、命令の種類を解読し（デコード）、必要なデータを読み出して演算を実行する（エグゼキュート）サイクルを繰り返します。'
+      },
+      {
+        category: 'programming', difficulty: '上級',
+        q: '次のプログラムを実行したとき、画面に表示される値はどれか。（配列の添字は0から始まる）',
+        code: 'A = [2, 4, 6, 8, 10]\nB = [0, 0, 0, 0, 0]\nB[0] = A[0]\ni を 1 から 4 まで 1 ずつ増やしながら繰り返す:\n    B[i] = B[i - 1] + A[i]\n表示する(B[3])',
+        choices: ['20', '8', '12', '30'],
+        answer: 0,
+        exp: 'Bは累積和（プレフィックスサム）の配列です。B[0]=2, B[1]=2+4=6, B[2]=6+6=12, B[3]=12+8=20 となります。'
+      },
+      {
+        category: 'programming', difficulty: '上級',
+        q: 'スーパーや銀行の窓口における「待ち行列シミュレーション」において、客の到着がランダム（ポアソン到着）であるとき、窓口の処理能力をわずかに上回る程度の混雑率（稼働率80〜90%付近）になると平均待ち時間はどのように変化するか。',
+        choices: ['急激に（非線形に）増大する', 'ほとんど変化せず常に0分に保たれる', '混雑率が上がるほど待ち時間は短くなる', '窓口の数に関係なく常に一定の5分になる'],
+        answer: 0,
+        exp: '到着間隔や処理時間にばらつき（確率的変動）がある場合、稼働率が80%を超えると待ち時間が指数関数的に急増することが待ち行列理論（M/M/1モデル等）で知られています。'
+      },
+      {
+        category: 'programming', difficulty: '鬼',
+        q: '配列を半分ずつに分割してそれぞれを再帰的に整列したあと、整列済みの2つの部分配列を先頭から比較しながら1つに併合（マージ）していく整列アルゴリズム「マージソート」の計算量と特徴として正しいものはどれか。',
+        choices: ['最悪計算量も平均計算量も常に O(n log n) であり安定ソートだが、併合用の追加メモリ領域 O(n) を必要とする', '最悪計算量は O(n²) になるが、追加メモリを一切使わずに動作する', 'すでに整列済みのデータに対しては O(1) で完了する', '隣接要素の交換のみを行うため、平均計算量は O(n²) である'],
+        answer: 0,
+        exp: 'マージソートはどんな入力順序でも分割深さ log₂n × 各段の併合処理 n で常に O(n log n) の性能を保証し、同じ値の順序が保たれる「安定ソート」です。'
+      },
+      {
+        category: 'programming', difficulty: '鬼',
+        q: 'グラフ探索アルゴリズムにおいて、始点から近い頂点順に同心円状に探索を広げていく「幅優先探索（BFS）」の実装に用いられるデータ構造と、迷路の奥へ突き進む「深さ優先探索（DFS）」に用いられるデータ構造の組み合わせはどれか。',
+        choices: ['幅優先探索（BFS）：キュー ／ 深さ優先探索（DFS）：スタック（または再帰）', '幅優先探索（BFS）：スタック ／ 深さ優先探索（DFS）：キュー', 'どちらも必ずハッシュテーブルのみを使用する', 'どちらも配列の二分探索のみを使用する'],
+        answer: 0,
+        exp: 'BFSは先に見つけた頂点から順に展開するためFIFOの「キュー」を使い、DFSは直前に訪れた頂点からさらに深く潜るためLIFOの「スタック（または再帰呼び出し）」を使います。'
+      },
+      {
+        category: 'programming', difficulty: '鬼',
+        q: '辺の重み（距離やコスト）がすべて非負であるグラフにおいて、出発点から各頂点への最短経路を求める代表的なアルゴリズムはどれか。',
+        choices: ['ダイクストラ法（Dijkstra法）', 'ユークリッドの互除法', 'エラトステネスのふるい', 'ランレングス法'],
+        answer: 0,
+        exp: 'カーナビの経路案内やネットワークのルーティング（OSPF等）にも応用される、非負重み付きグラフの単一始点最短経路アルゴリズムは「ダイクストラ法」です。'
+      },
+      {
+        category: 'programming', difficulty: '鬼',
+        q: '1段または2段ずつ階段を登るとき、n段目まで登る方法の総数 dp[n] を求める動的計画法（DP）の漸化式 dp[n] = dp[n - 1] + dp[n - 2]（ただし dp[1] = 1, dp[2] = 2）において、6段目（n = 6）の登り方は何通りか。',
+        choices: ['13通り', '8通り', '21通り', '12通り'],
+        answer: 0,
+        exp: 'dp[1]=1, dp[2]=2, dp[3]=3, dp[4]=5, dp[5]=8, dp[6]=13 通りとなります（フィボナッチ数列と同じ漸化式です）。'
+      },
+      {
+        category: 'programming', difficulty: '鬼',
+        q: 'ハッシュテーブル（ハッシュ法）において、異なる2つのデータ（キー）から同じハッシュ値が計算されて格納場所が重複してしまう現象を何というか。',
+        choices: ['衝突（コリジョン / シノニム）', 'オーバーフロー', 'デッドロック', 'エイリアシング'],
+        answer: 0,
+        exp: '異なるキーが同一のハッシュアドレスを指す現象を「衝突（コリジョン）」といい、空いている次の場所を探す「オープンアドレス法」やリストでつなぐ「チェイン法」で解決します。'
+      },
+      {
+        category: 'programming', difficulty: '鬼',
+        q: 'CPUの高速化技術である「パイプライン処理」において、1命令あたり5ステージ（各ステージ1クロック）かかる処理を10命令連続で実行するとき、ハザード（待ち時間）が一切発生しない場合の総クロック数はいくらか。',
+        choices: ['14クロック', '50クロック', '10クロック', '15クロック'],
+        answer: 0,
+        exp: 'パイプライン処理ではステージ数 k、命令数 n のとき、総クロック数は k + (n - 1) となります。k=5, n=10 のとき 5 + 9 = 14クロックで完了します（非パイプラインでは 5×10 = 50クロック）。'
+      },
+      {
+        category: 'programming', difficulty: '鬼',
+        q: 'CPUが実行中のプログラムを一時中断し、緊急度の高い処理へ切り替える「割り込み（インタラプト）」のうち、キーボード入力やタイマー通知、周辺機器からの完了通知などハードウェア要因で発生するものを何というか。',
+        choices: ['外部割り込み（ハードウェア割り込み）', '内部割り込み（ソフトウェア割り込み）', 'スプーリング', 'ページフォールト'],
+        answer: 0,
+        exp: '入出力装置の動作完了やタイマーなどCPUの外部要因で起きるのが「外部割り込み」、ゼロ除算や不正命令・システムコールなど実行中のプログラム内部の要因で起きるのが「内部割り込み」です。'
+      },
+      {
+        category: 'programming', difficulty: '鬼',
+        q: '論理変数 A, B について、論理式「(A AND B) OR (A AND (NOT B))」を簡単化した結果として正しいものはどれか。',
+        choices: ['A', 'B', 'A AND B', 'A OR B'],
+        answer: 0,
+        exp: '分配法則より A AND (B OR (NOT B)) となります。B OR (NOT B) は常に 1（真）であるため、A AND 1 = A に簡単化されます。'
+      },
+      // --- コンピュータとプログラム 追加問題② (20問) ---
+      {
+        category: 'programming', difficulty: '初級',
+        q: '作成したプログラムが意図通りに動作しない原因（バグ）を探し出し、修正する作業を何というか。',
+        choices: ['デバッグ（Debugging）', 'コンパイル（Compiling）', 'エンコード（Encoding）', 'バックアップ（Backup）'],
+        answer: 0,
+        exp: 'プログラム中の誤り（バグ：虫）を取り除く作業を「デバッグ」といい、それを支援するツールをデバッガと呼びます。'
+      },
+      {
+        category: 'programming', difficulty: '初級',
+        q: 'プログラミングにおいて、数値や文字列などのデータを一時的に格納し、プログラムの実行中に中身を書き換えたり参照したりできる仕組みを何というか。',
+        choices: ['変数（Variable）', 'プロトコル（Protocol）', '解像度（Resolution）', 'ファイアウォール（Firewall）'],
+        answer: 0,
+        exp: 'データを記憶する領域に名前をつけたものが「変数」であり、実行中に値を変更できないものは「定数」と呼ばれます。'
+      },
+      {
+        category: 'programming', difficulty: '初級',
+        q: '変数 x の値が「10 以上 かつ 20 未満」であることを正しく表す条件式はどれか。',
+        choices: ['x >= 10 AND x < 20', 'x > 10 AND x <= 20', 'x >= 10 OR x < 20', 'x <= 10 AND x > 20'],
+        answer: 0,
+        exp: '「10以上」は x >= 10、「20未満」は x < 20 であり、両方を同時に満たす必要があるため論理積「AND」で結びます。'
+      },
+      {
+        category: 'programming', difficulty: '初級',
+        q: '処理の流れを図記号と矢印で表す「フローチャート（流れ図）」において、条件によって処理の方向を分岐させる「判断（条件分岐）」を表す図形はどれか。',
+        choices: ['ひし形（ダイヤモンド型）', '長方形', '平行四辺形', '円形'],
+        answer: 0,
+        exp: 'フローチャートでは、計算や代入などの処理は「長方形」、条件分岐（Yes/No）は「ひし形」、入出力は「平行四辺形」、開始・終了は「角丸長方形（端子）」で表します。'
+      },
+      {
+        category: 'programming', difficulty: '初級',
+        q: '次のプログラムを実行したとき、表示される値はどれか。（配列の添字は0から始まる）',
+        code: 'A = [4, 7, 2, 9]\ntotal = 0\ni を 0 から 3 まで 1 ずつ増やしながら繰り返す:\n    total = total + A[i]\n表示する(total)',
+        choices: ['22', '13', '18', '9'],
+        answer: 0,
+        exp: '配列 A の全要素を順に加算する処理です。4 + 7 + 2 + 9 = 22 が表示されます。'
+      },
+      {
+        category: 'programming', difficulty: '中級',
+        q: '繰り返し処理における「前判定ループ（while文など）」と「後判定ループ（do-while文など）」の違いとして、正しいものはどれか。',
+        choices: ['前判定ループは最初から条件が偽なら1回も実行されないが、後判定ループは条件の真偽にかかわらず最低1回は処理が実行される', '前判定ループは必ず無限ループになるが、後判定ループは必ず10回で終了する', '前判定ループは整数しか扱えず、後判定ループは文字列しか扱えない', '両者に動作上の違いは一切なく、書き方が異なるだけである'],
+        answer: 0,
+        exp: 'ループの先頭で継続条件を判定するのが前判定（0回以上の実行）、ループの末尾で条件を判定するのが後判定（1回以上の実行）です。'
+      },
+      {
+        category: 'programming', difficulty: '中級',
+        q: '1から100までの整数のうち、「3の倍数 または 5の倍数」である整数は全部で何個あるか。',
+        choices: ['47個', '53個', '33個', '6個'],
+        answer: 0,
+        exp: '3の倍数は 100÷3 = 33個、5の倍数は 100÷5 = 20個。両方（15の倍数）は 100÷15 = 6個重複しているため、包除原理より 33 + 20 - 6 = 47個となります。'
+      },
+      {
+        category: 'programming', difficulty: '中級',
+        q: '2入力の「AND回路（論理積）」と「OR回路（論理和）」の動作の違いとして、正しいものはどれか。',
+        choices: ['AND回路は両方の入力が 1 のときだけ 1 を出力し、OR回路は少なくとも一方の入力が 1 であれば 1 を出力する', 'AND回路は両方の入力が 0 のときだけ 1 を出力し、OR回路は両方の入力が 1 のときだけ 0 を出力する', 'AND回路は入力が1つしかなく、OR回路は入力が3つ以上必要である', 'どちらも入力が異なるときに限り 1 を出力する'],
+        answer: 0,
+        exp: 'ANDは「すべて真なら真」、ORは「いずれか1つでも真なら真」を出力する基本論理ゲートです。'
+      },
+      {
+        category: 'programming', difficulty: '中級',
+        q: '次のプログラムを実行したとき、変数 count の最終的な値はいくらか。',
+        code: 'A = [12, 5, 18, 7, 20, 3]\ncount = 0\ni を 0 から 5 まで 1 ずつ増やしながら繰り返す:\n    もし A[i] >= 10 ならば:\n        count = count + 1\n表示する(count)',
+        choices: ['3', '2', '4', '50'],
+        answer: 0,
+        exp: '配列 A の要素のうち 10 以上の値（12, 18, 20）の個数を数えるプログラムです。該当するのは 3個 です。'
+      },
+      {
+        category: 'programming', difficulty: '中級',
+        q: '要素数 8 の配列 A = [10, 20, 30, 40, 50, 60, 70, 80] の並び順を先頭と末尾から順に入れ替えて逆順にするアルゴリズムにおいて、2要素の交換処理は何回実行すれば完了するか。',
+        choices: ['4回', '8回', '7回', '3回'],
+        answer: 0,
+        exp: '(A[0], A[7]), (A[1], A[6]), (A[2], A[5]), (A[3], A[4]) の計 8 ÷ 2 = 4回の交換で配列全体の反転が完了します。'
+      },
+      {
+        category: 'programming', difficulty: '上級',
+        q: 'ソフトウェアのテスト手法である「ホワイトボックステスト」と「ブラックボックステスト」の違いとして、正しいものはどれか。',
+        choices: ['ホワイトボックステストはソースコードの内部構造や分岐経路に着目して網羅性を検証し、ブラックボックステストは内部構造を見ずに入力仕様に対する出力の正しさを検証する', 'ホワイトボックステストは昼間に実施し、ブラックボックステストは夜間に実施する', 'ホワイトボックステストは設計書だけを見て確認し、ブラックボックステストはプログラムを逆アセンブルして確認する', 'どちらもエラーが見つかった時点でテストを中止し、修正は行わない'],
+        answer: 0,
+        exp: '内部の論理構造（命令網羅・分岐網羅など）を意識してテストするのがホワイトボックス、外部仕様（同値分割・限界値分析など）に基づいてテストするのがブラックボックスです。'
+      },
+      {
+        category: 'programming', difficulty: '上級',
+        q: '問題を小さな部分問題に分割し、各部分問題の計算結果を表（配列）に記録・再利用しながら全体の最適解を効率よく求めるアルゴリズム設計手法を何というか。',
+        choices: ['動的計画法（DP：Dynamic Programming）', '線形探索法（リニアサーチ）', '総当たり法（ブルートフォース）', 'モンテカルロ法'],
+        answer: 0,
+        exp: '同じ部分問題を何度も再計算する無駄を省くため、メモ化や表の更新によって最適解を積み上げる手法が動的計画法（DP）です。'
+      },
+      {
+        category: 'programming', difficulty: '上級',
+        q: '複数のプログラム（プロセス）が同時に実行されているとき、互いが占有している資源（ファイルやデータベースのロックなど）の解放を互いに待ち合い、すべての処理が永久に停止してしまう現象を何というか。',
+        choices: ['デッドロック（Deadlock）', 'オーバーフロー（Overflow）', 'コンパイルエラー（Compile Error）', 'キャッシング（Caching）'],
+        answer: 0,
+        exp: 'プロセスAが資源1をロックして資源2を待ち、同時にプロセスBが資源2をロックして資源1を待つような「循環待ち」状態がデッドロックです。'
+      },
+      {
+        category: 'programming', difficulty: '上級',
+        q: '次のプログラムを実行したとき、表示される値はどれか。（配列の添字は0から始まる）',
+        code: 'A = [3, 8, 5, 11, 9]\nmax_diff = 0\ni を 0 から 3 まで 1 ずつ増やしながら繰り返す:\n    diff = A[i + 1] - A[i]\n    もし diff > max_diff ならば:\n        max_diff = diff\n表示する(max_diff)',
+        choices: ['6', '5', '8', '2'],
+        answer: 0,
+        exp: '隣り合う要素の増加幅（A[i+1] - A[i]）の最大値を求める処理です。i=0で5、i=1で-3、i=2で11-5=6、i=3で-2となり、最大増加幅は 6 です。'
+      },
+      {
+        category: 'programming', difficulty: '上級',
+        q: 'コンピュータのシミュレーションで用いられる「擬似乱数」の性質として、正しいものはどれか。',
+        choices: ['一定の計算式によって決定論的に生成されるため、初期値（シード値）を同じに設定すれば毎回まったく同じ乱数列を再現できる', '宇宙線や熱雑音などの物理現象を利用しているため、同じ結果が再現されることは絶対にない', '1から10までの整数しか生成できず、0以上1未満の小数は生成できない', '同じ数値が2回出現することは数学的にあり得ない'],
+        answer: 0,
+        exp: '線形合同法やメルセンヌ・ツイスタなどの擬似乱数は、シード（種）を固定することでシミュレーションの検証・再現性を確保できる利点があります。'
+      },
+      {
+        category: 'programming', difficulty: '鬼',
+        q: '巡回セールスマン問題などの最適化問題において、都市数 n が少し増えるだけで探索すべき経路の総数が (n - 1)! / 2 のように急増し、スーパーコンピュータでも現実的な時間内に厳密解を求められなくなる現象を何というか。',
+        choices: ['組み合わせ爆発（Combinatorial Explosion）', '情報落ち（Loss of Significance）', 'ページフォールト（Page Fault）', 'フラグメンテーション（Fragmentation）'],
+        answer: 0,
+        exp: '要素数の増加に対して計算パターン数が指数関数や階乗のオーダーで爆発的に増大する現象を「組み合わせ爆発」といい、実用上は近似アルゴリズムや発見的手法（ヒューリスティクス）が用いられます。'
+      },
+      {
+        category: 'programming', difficulty: '鬼',
+        q: '最適化アルゴリズムの「貪欲法（Greedy Algorithm）」に関する説明として、最も適切なものはどれか。',
+        choices: ['各ステップでその時点において最も評価が高い選択肢を局所的に選び続ける手法であり、高速に動作するが問題によっては大域的な最適解にならない場合がある', 'すべての組み合わせを最後まで全探索するため、必ず厳密な最適解が見つかるが計算時間が極めて長い', '乱数を使って毎回ランダムに経路を選び、100万回試行した平均値を出力する', '必ず再帰関数を使わなければ実装できないアルゴリズムである'],
+        answer: 0,
+        exp: '貪欲法は「今一番得をする選択」を積み重ねるシンプルな手法で、最小全域木（クラスカル法等）や特定の硬貨組み合わせでは最適解を得られますが、一般的なナップサック問題などでは最適解を逃すことがあります。'
+      },
+      {
+        category: 'programming', difficulty: '鬼',
+        q: '再帰関数を呼び出す際、呼び出し元の戻り先アドレスやローカル変数の状態はメモリ上の「コールスタック」に積まれる。終了条件の記述ミスなどにより無限に再帰呼び出しが続いたときに発生するエラーはどれか。',
+        choices: ['スタックオーバーフロー（Stack Overflow）', 'ゼロ除算エラー（Zero Division Error）', '構文エラー（Syntax Error）', 'タイムアウトエラー（Timeout Error）'],
+        answer: 0,
+        exp: '関数呼び出しの深さがコールスタックに割り当てられたメモリ領域の上限を超えると、スタックオーバーフローが発生してプログラムが異常終了します。'
+      },
+      {
+        category: 'programming', difficulty: '鬼',
+        q: '教師あり機械学習の「決定木（Decision Tree）」モデルを構築する際、データを最もきれいにクラス分類できる特徴量としきい値を選ぶために用いられる「不純度（混ざり具合）」の指標はどれか。',
+        choices: ['ジニ不純度（Gini Impurity）やエントロピー（情報利得）', '相関係数（Pearson Correlation）', 'クロック周波数（Clock Frequency）', 'サブネットマスク（Subnet Mask）'],
+        answer: 0,
+        exp: '決定木では、分割後の各グループに同じクラスのサンプルが多く集まる（不純度が最も減少する＝情報利得が最大になる）条件を選んで木を分岐させます。'
+      },
+      {
+        category: 'programming', difficulty: '鬼',
+        q: '計算理論において、あるプログラミング言語や計算モデルが「チューリング完全（Turing Complete）」であるとはどのような性質を持つことを意味するか。',
+        choices: ['条件分岐と十分な記憶領域の読み書きを備えており、計算可能なあらゆるアルゴリズムを理論上実行できる能力を持つこと', 'どんなプログラムを入力しても、それが無限ループに陥るかどうかを事前に100%判定できること', 'すべての計算を必ず O(1) の定数時間で完了できること', 'バグやセキュリティ脆弱性が一切発生しないことが数学的に保証されていること'],
+        answer: 0,
+        exp: '万能チューリングマシンと同等の計算能力を持つ性質を「チューリング完全」といいます。なお、任意のプログラムが停止するか否かを事前に判定する「停止性問題」は決定不能であることが証明されています。'
+      },
+
+      // --- ネットワークとデータ (network) ---
+      {
+        category: 'network', difficulty: '初級',
+        q: 'Webブラウザで「www.example.ac.jp」のようなドメイン名を、通信に必要なIPアドレスに変換する仕組み（システム）はどれか。',
+        choices: ['DNS（Domain Name System）', 'DHCP', 'HTTP', 'SMTP'],
+        answer: 0,
+        exp: 'DNSは人間が覚えやすいドメイン名とコンピュータが通信に使うIPアドレスを相互に変換する仕組みです。DHCPはIPアドレスの自動割り当てを行います。'
+      },
+      {
+        category: 'network', difficulty: '初級',
+        q: 'IPv4のIPアドレスは全部で何ビットの長さで構成されているか。',
+        choices: ['32ビット', '64ビット', '128ビット', '16ビット'],
+        answer: 0,
+        exp: 'IPv4は32ビット（8ビット×4組、例：192.168.1.1）で約43億個、IPv6は128ビットで構成されています。'
+      },
+      {
+        category: 'network', difficulty: '初級',
+        q: 'データの代表値のうち、データを大きさの順に並べたときに中央に位置する値を何というか。',
+        choices: ['中央値（メジアン）', '平均値', '最頻値（モード）', '四分位範囲'],
+        answer: 0,
+        exp: '外れ値の影響を受けにくい代表値として、データを昇順に並べた真ん中の値である「中央値（メジアン）」がよく用いられます。'
+      },
+      {
+        category: 'network', difficulty: '初級',
+        q: 'Wi-Fi（無線LAN）のセキュリティ規格のうち、現在推奨されている強固な暗号化方式はどれか。',
+        choices: ['WPA2 / WPA3', 'WEP', 'HTTP', 'FTP'],
+        answer: 0,
+        exp: 'WEPは脆弱性が発見されており短時間で解読される危険があるため、現在はAES暗号を採用した WPA2 または WPA3 の利用が推奨されています。'
+      },
+      {
+        category: 'network', difficulty: '初級',
+        q: 'WebブラウザとWebサーバ間の通信内容を暗号化し、盗聴や改ざんを防ぐためにTLS（SSL）を組み合わせた通信プロトコルはどれか。',
+        choices: ['HTTPS', 'HTTP', 'FTP', 'POP3'],
+        answer: 0,
+        exp: 'HTTPにTLS（旧SSL）による暗号化・サーバ認証機能を追加したプロトコルが HTTPS です。'
+      },
+      {
+        category: 'network', difficulty: '初級',
+        q: '家庭や学校のLANとインターネット（WAN）など、異なるネットワーク同士を相互に接続し、宛先IPアドレスを見て最適な経路へパケットを転送（ルーティング）する機器はどれか。',
+        choices: ['ルータ', 'ハブ（リピータハブ）', 'モデム', 'プロキシサーバ'],
+        answer: 0,
+        exp: 'ネットワーク層（IPアドレス）の情報を参照して異なるネットワーク間の経路制御を行う機器がルータです。'
+      },
+      {
+        category: 'network', difficulty: '初級',
+        q: '2つのデータの関係を表す散布図において、点全体が「右上がり」の直線付近に集まっているとき、2つのデータの間にはどのような関係があるといえるか。',
+        choices: ['正の相関がある', '負の相関がある', '無相関である', '必ず因果関係がある'],
+        answer: 0,
+        exp: '一方の値が増えるともう一方の値も増える傾向（右上がり）は「正の相関」、逆（右下がり）は「負の相関」です。なお、相関関係があっても因果関係があるとは限りません。'
+      },
+      {
+        category: 'network', difficulty: '中級',
+        q: '2つの量的変数の間に直線的な関係があるかどうかを -1 から +1 の範囲で表す指標を何というか。',
+        choices: ['相関係数', '決定係数', '標準偏差', '分散'],
+        answer: 0,
+        exp: '相関係数は +1 に近いほど強い正の相関、-1 に近いほど強い負の相関、0 に近いほど無相関であることを示します（ただし因果関係を示すものではありません）。'
+      },
+      {
+        category: 'network', difficulty: '中級',
+        q: 'TCP/IPの4階層モデルにおいて、データの信頼性を確保し、欠落したパケットの再送制御や順序制御を行うプロトコルはどれか。',
+        choices: ['TCP', 'UDP', 'IP', 'ARP'],
+        answer: 0,
+        exp: 'TCP（トランスポート層）はコネクションを確立して確実なデータ転送（再送制御・順序制御）を保証します。UDPは信頼性よりもリアルタイム性・高速性を重視します。'
+      },
+      {
+        category: 'network', difficulty: '中級',
+        q: '関係データベース（RDB）において、表の中の各行（レコード）を一意に識別するための列（属性）を何というか。',
+        choices: ['主キー（プライマリキー）', '外部キー', '候補キー', 'インデックス'],
+        answer: 0,
+        exp: '重複やNULL（空値）を許さず、1つのレコードを確実に特定できる列を「主キー」といいます。他の表の主キーを参照する列は「外部キー」です。'
+      },
+      {
+        category: 'network', difficulty: '中級',
+        q: '家庭や学校内のLANで割り当てられた「プライベートIPアドレス」を、インターネット通信用の「グローバルIPアドレス」に変換し、複数の端末が1つのグローバルIPアドレスを共有できるようにする技術はどれか。',
+        choices: ['NAPT（IPマスカレード）', 'DNS', 'SMTP', 'DHCP'],
+        answer: 0,
+        exp: 'IPアドレスに加えてポート番号も変換することで、複数のLAN内端末が同時にインターネットへ接続できるようにする技術が NAPT（IPマスカレード）です。'
+      },
+      {
+        category: 'network', difficulty: '中級',
+        q: '電子メールを送信・転送する際に使われるプロトコルと、メールサーバからメールを受信する際に使われるプロトコルの正しい組み合わせはどれか。',
+        choices: ['送信：SMTP ／ 受信：POP3 または IMAP', '送信：POP3 ／ 受信：SMTP', '送信：HTTP ／ 受信：DNS', '送信：IMAP ／ 受信：DHCP'],
+        answer: 0,
+        exp: 'メールの送信・サーバ間転送には SMTP、受信には端末にダウンロードする POP3 やサーバ上で管理する IMAP が使われます。'
+      },
+      {
+        category: 'network', difficulty: '中級',
+        q: '関係データベース（RDB）を設計する際、データの重複や更新時の矛盾（不整合）を防ぐために、表を適切な単位に分割して整理する作業を何というか。',
+        choices: ['正規化（Normalization）', '暗号化', '符号化', '仮想化'],
+        answer: 0,
+        exp: '繰り返し項目の排除（第1正規化）や部分関数従属・推移的関数従属の排除（第2・第3正規化）を行い、データの冗長性と矛盾をなくす設計手法を正規化といいます。'
+      },
+      {
+        category: 'network', difficulty: '中級',
+        q: 'TCP/IP通信において、同じコンピュータ上で動作する複数のアプリケーション（Web閲覧やメールなど）を識別するために使われる 0 ～ 65535 の番号を何というか。',
+        choices: ['ポート番号', 'MACアドレス', 'サブネットマスク', 'シーケンス番号'],
+        answer: 0,
+        exp: 'IPアドレスが「建物（コンピュータ）」を特定するのに対し、ポート番号は「部屋番号（アプリケーション）」を特定します（例：HTTPは80番、HTTPSは443番）。'
+      },
+      {
+        category: 'network', difficulty: '上級',
+        q: '共通鍵暗号方式と公開鍵暗号方式を組み合わせた「ハイブリッド暗号方式（TLS通信などで利用）」の仕組みとして正しいものはどれか。',
+        choices: ['平文は処理が高速な共通鍵で暗号化し、その共通鍵を受信者の公開鍵で暗号化して送る', '平文は送信者の公開鍵で暗号化し、共通鍵を受信者の秘密鍵で復号する', '平文を公開鍵で暗号化し、共通鍵をハッシュ化して通信路に流す', 'すべての通信データを公開鍵のみで暗号化し、復号には共通鍵を使う'],
+        answer: 0,
+        exp: '公開鍵暗号は鍵配送が安全ですが処理が重いため、実際の大量データは高速な「共通鍵」で暗号化し、その共通鍵だけを「受信者の公開鍵」で安全に受け渡します。'
+      },
+      {
+        category: 'network', difficulty: '上級',
+        q: '次のSQL文を実行したとき、抽出されるレコードの条件として正しいものはどれか。',
+        code: 'SELECT 氏名, 得点 FROM 試験結果\nWHERE 科目 = \'情報\' AND 得点 >= 80\nORDER BY 得点 DESC;',
+        choices: ['科目が「情報」かつ得点が80点以上のレコードを、得点の高い順に並べる', '科目が「情報」または得点が80点以上のレコードを、得点の低い順に並べる', '科目が「情報」以外のレコードを、氏名の五十音順に並べる', '得点が80点より大きいレコードのみを、登録順に並べる'],
+        answer: 0,
+        exp: 'WHERE句の AND は「かつ」、>= は「以上」、ORDER BY 得点 DESC は「得点の降順（高い順）」を意味します（ASCが昇順）。'
+      },
+      {
+        category: 'network', difficulty: '上級',
+        q: '関係データベース（RDB）の表操作における3つの基本演算「選択」「射影」「結合」の説明として、正しいものはどれか。',
+        choices: ['「選択」は条件に合う行（レコード）を取り出し、「射影」は指定した列（属性）を取り出し、「結合」は共通の列をキーにして複数の表を1つにつなげる', '「選択」は指定した列を取り出し、「射影」は条件に合う行を取り出し、「結合」は表の行数を半分に圧縮する', '「選択」は主キーを削除し、「射影」は外部キーを追加し、「結合」はデータを昇順に並べ替える', '「選択」は2つの表の差集合を求め、「射影」は和集合を求め、「結合」は直積のみを求める'],
+        answer: 0,
+        exp: 'SQLでいえば、SELECT句で列を選ぶのが「射影」、WHERE句で行を絞り込むのが「選択」、JOIN句で複数テーブルをつなぐのが「結合」です。'
+      },
+      {
+        category: 'network', difficulty: '上級',
+        q: '平均値 60点、標準偏差 10点 のテストにおいて、80点 をとった生徒の「標準化得点（z得点）」と「偏差値」の正しい組み合わせはどれか。',
+        choices: ['z得点：+2.0 ／ 偏差値：70', 'z得点：+20 ／ 偏差値：80', 'z得点：+1.0 ／ 偏差値：60', 'z得点：+2.0 ／ 偏差値：60'],
+        answer: 0,
+        exp: 'z得点 = (得点 - 平均) / 標準偏差 = (80 - 60) / 10 = +2.0。偏差値 = 50 + 10 × z得点 = 50 + 20 = 70 となります。'
+      },
+      {
+        category: 'network', difficulty: '上級',
+        q: '「アイスクリームの売上」と「水難事故の件数」の間に強い正の相関係数が観測されたが、実際には「気温の上昇」という第3の要因（交絡因子）が両方を増加させていた。このような見かけ上の相関関係を何というか。',
+        choices: ['疑似相関（擬似相関）', '負の相関', '自己相関', '因果逆転'],
+        answer: 0,
+        exp: '直接の因果関係がない2つの変数間に、共通の第三の変数（交絡因子）の影響によって強い相関が表れる現象を「疑似相関」といいます。'
+      },
+      {
+        category: 'network', difficulty: '上級',
+        q: 'ネットワークに新しく接続された端末が、DHCPサーバからIPアドレスなどのネットワーク設定を自動取得する際のメリットと仕組みに関する記述として、正しいものはどれか。',
+        choices: ['IPアドレスの重複設定（競合）を防ぎ、有効期限（リース期間）付きでアドレスを効率的に再利用できる', '端末の電源を切っても同じグローバルIPアドレスが永久に固定される', 'ドメイン名からMACアドレスを直接検索して暗号鍵を配布する', 'ルータを経由せずに世界中のすべてのサーバと直接通信できる'],
+        answer: 0,
+        exp: 'DHCPは利用可能なIPアドレスをプールから一定期間（リース期間）貸し出す仕組みで、手動設定の手間やIPアドレス重複エラーを防止できます。'
+      },
+      {
+        category: 'network', difficulty: '上級',
+        q: 'アンケート調査などで「学年（1年・2年・3年）」と「通学手段（徒歩・自転車・電車）」のように、2つ以上の質的変数を掛け合わせて度数や割合をまとめた表を何というか。',
+        choices: ['クロス集計表', '度数分布表', '幹葉図（ステム・アンド・リーフ）', 'ローレンツ曲線'],
+        answer: 0,
+        exp: '2つの質的変数のカテゴリーを縦軸と横軸にとって集計した表が「クロス集計表」であり、属性ごとの傾向の違いを比較・分析するのに使われます。'
+      },
+      {
+        category: 'network', difficulty: '鬼',
+        q: 'IPアドレス「192.168.10.75」とサブネットマスク「255.255.255.192」が設定されたホストが属するネットワークアドレスはどれか。',
+        choices: ['192.168.10.64', '192.168.10.0', '192.168.10.128', '192.168.10.72'],
+        answer: 0,
+        exp: '第4オクテットを2進数にして論理積（AND）をとります。75 = 01001011、192 = 11000000 なので、75 AND 192 = 01000000 = 64 となり、ネットワークアドレスは 192.168.10.64 です。'
+      },
+      {
+        category: 'network', difficulty: '鬼',
+        q: '箱ひげ図に関する記述として、常に正しいといえるものはどれか。',
+        choices: ['箱の左端（下端）は第1四分位数、箱の中の線は中央値（第2四分位数）、箱の右端（上端）は第3四分位数を表す', '箱の長さ（四分位範囲）の中には、全データのちょうど75%が含まれる', 'ひげの長さの最大値から最小値までの間に、平均値が必ず箱の内部に位置する', '第1四分位数と中央値の差は、中央値と第3四分位数の差と必ず等しい'],
+        answer: 0,
+        exp: '箱ひげ図は「最小値・第1四分位数・中央値・第3四分位数・最大値」の5数要約を表します。箱（第1〜第3四分位数）の中には約50%のデータが含まれ、平均値は箱の外に出ることもあります。'
+      },
+      {
+        category: 'network', difficulty: '鬼',
+        q: '確率変数 X の平均が 50、標準偏差が 10 であるとき、すべてのデータ値を「Y = 2X + 10」と一次変換した確率変数 Y の平均と標準偏差の組み合わせはどれか。',
+        choices: ['平均：110 ／ 標準偏差：20', '平均：110 ／ 標準偏差：30', '平均：100 ／ 標準偏差：20', '平均：110 ／ 標準偏差：10'],
+        answer: 0,
+        exp: 'Y = aX + b のとき、平均は a×(元の平均) + b = 2×50 + 10 = 110、標準偏差は |a|×(元の標準偏差) = 2×10 = 20 となります（定数 +10 を足してもデータの散らばりは変わりません）。'
+      },
+      {
+        category: 'network', difficulty: '鬼',
+        q: '2つの量的変数 x, y について単回帰分析を行ったところ、相関係数が r = -0.8 であった。このとき、回帰直線がデータのばらつきをどの程度説明できているかを示す「決定係数（寄与率）R²」の値はいくらか。',
+        choices: ['0.64', '-0.64', '0.80', '0.16'],
+        answer: 0,
+        exp: '単回帰分析における決定係数 R² は相関係数 r の2乗に等しくなります。r = -0.8 のとき、R² = (-0.8)² = 0.64（64%）となります。'
+      },
+      {
+        category: 'network', difficulty: '鬼',
+        q: '統計的仮説検定において、「本当は帰無仮説が正しい（効果がない・差がない）にもかかわらず、誤って帰無仮説を棄却してしまう誤り（あわてものの誤り）」を何というか。',
+        choices: ['第1種の過誤（有意水準 α に相当）', '第2種の過誤（確率 β に相当）', '標本抽出バイアス', '多重共線性'],
+        answer: 0,
+        exp: '帰無仮説が真であるのに棄却してしまう誤りが「第1種の過誤（αエラー）」、帰無仮説が偽であるのに棄却できない誤りが「第2種の過誤（βエラー）」です。'
+      },
+      {
+        category: 'network', difficulty: '鬼',
+        q: 'TCP通信において、データ転送を開始する前に送信側と受信側の間でコネクションを確立する「3ウェイハンドシェイク」でやり取りされる制御フラグの正しい順序はどれか。',
+        choices: ['SYN → SYN/ACK → ACK', 'ACK → SYN → FIN', 'SYN → ACK → RST', 'FIN → FIN/ACK → ACK'],
+        answer: 0,
+        exp: 'クライアントから接続要求（SYN）、サーバから接続許可＋応答（SYN/ACK）、クライアントから確認応答（ACK）の3ステップで双方向のコネクションを確立します。'
+      },
+      {
+        category: 'network', difficulty: '鬼',
+        q: '次のSQL文を実行したとき、どのような結果が得られるか。',
+        code: 'SELECT クラス, AVG(得点) FROM 成績表\nGROUP BY クラス\nHAVING AVG(得点) >= 75;',
+        choices: ['クラスごとの平均点を計算し、その平均点が75点以上のクラス名と平均点のみを表示する', '75点以上の生徒だけを抽出したあと、クラスごとの合計点を表示する', '全生徒の平均点が75点以上の場合に限り、すべてのレコードを表示する', 'クラスごとに最高得点と最低得点の差が75点以上のレコードを表示する'],
+        answer: 0,
+        exp: 'GROUP BY クラス でクラス単位にグループ化し、AVG(得点) で平均点を算出します。グループ化後の集計結果に対する絞り込み条件には WHERE ではなく HAVING 句を使用します。'
+      },
+      // --- ネットワークとデータ 追加問題 (32問) ---
+      {
+        category: 'network', difficulty: '初級',
+        q: '同じ建物や学校内など限られた範囲のネットワークを「LAN」というのに対し、通信事業者の回線などを利用して地理的に離れた拠点間を結ぶ広域ネットワークを何というか。',
+        choices: ['WAN（Wide Area Network）', 'PAN（Personal Area Network）', 'VPN（Virtual Private Network）', 'SAN（Storage Area Network）'],
+        answer: 0,
+        exp: '構内通信網が LAN（Local Area Network）、遠隔地同士を結ぶ広域通信網が WAN（Wide Area Network）であり、世界規模で相互接続されたものがインターネットです。'
+      },
+      {
+        category: 'network', difficulty: '初級',
+        q: 'ネットワークカード（NIC）などの通信機器に製造時に割り当てられる、世界中で重複しない48ビット（16進数12桁）の物理アドレスを何というか。',
+        choices: ['MACアドレス', 'IPアドレス', 'ドメイン名', 'ポート番号'],
+        answer: 0,
+        exp: 'ネットワーク機器固有のハードウェア識別番号が MACアドレス（Media Access Control address）であり、前半24ビットがベンダーコード、後半24ビットが固有番号です。'
+      },
+      {
+        category: 'network', difficulty: '初級',
+        q: 'URL「https://www.example.jp/info/index.html」において、通信規約（プロトコル）を示している部分はどれか。',
+        choices: ['https', 'www.example.jp', '/info/index.html', '.jp'],
+        answer: 0,
+        exp: 'URLは「スキーム（プロトコル）://ホスト名（ドメイン名）/パス」の構造になっており、先頭の「https」が通信プロトコルを表します。'
+      },
+      {
+        category: 'network', difficulty: '初級',
+        q: 'テストの点数のように足し算や平均値の計算に意味がある「量的データ」に分類されるものはどれか。',
+        choices: ['通学にかかる時間（分）や身長（cm）', '血液型（A型・B型・O型・AB型）', '好きな科目のアンケート結果', '電話番号や学籍番号'],
+        answer: 0,
+        exp: '数値の大小や差に意味があるものが「量的データ」、分類や名前を表すもの（血液型、好きな科目、単なる識別番号）が「質的データ」です。'
+      },
+      {
+        category: 'network', difficulty: '初級',
+        q: '所得分布のように、ごく一部の人に極端に大きな値（外れ値）が含まれるデータの代表的な水準を把握したいとき、最も適した代表値はどれか。',
+        choices: ['中央値（メジアン）', '算術平均値', '最大値', '範囲（レンジ）'],
+        answer: 0,
+        exp: '平均値は極端な外れ値に大きく引っ張られてしまいますが、データを順に並べた真ん中の値である「中央値（メジアン）」は外れ値の影響を受けにくい代表値です。'
+      },
+      {
+        category: 'network', difficulty: '初級',
+        q: 'Webページでサービスを利用する側（ブラウザなど）のコンピュータを「クライアント」というのに対し、要求に応じてWebページのデータや機能を提供する側のコンピュータを何というか。',
+        choices: ['サーバ（Server）', 'ルータ（Router）', 'モデム（Modem）', 'リピータ（Repeater）'],
+        answer: 0,
+        exp: 'サービスを要求するクライアントと、それに応答して処理・データを提供するサーバに分担する仕組みを「クライアントサーバシステム」といいます。'
+      },
+      {
+        category: 'network', difficulty: '初級',
+        q: '100, 100, 200, 300, 500 という5つのデータがあるとき、「最頻値（モード）」はいくらか。',
+        choices: ['100', '200', '240', '400'],
+        answer: 0,
+        exp: 'データの中で最も出現回数（度数）が多い値が最頻値です。100が2回出現しているため最頻値は100です（ちなみに中央値は200、平均値は240）。'
+      },
+      {
+        category: 'network', difficulty: '初級',
+        q: 'インターネット上で送受信される大きなデータを、送信時に小さな塊（小包）に分割し、宛先や順序番号などの制御情報（ヘッダ）を付けて送り出す方式を何というか。',
+        choices: ['パケット交換方式', '回線交換方式', '単向通信方式', 'アナログ変調方式'],
+        answer: 0,
+        exp: 'データを「パケット」と呼ばれる小さな単位に分割して送ることで、1本の通信回線を複数の利用者で効率よく共有できる方式がパケット交換方式です。'
+      },
+      {
+        category: 'network', difficulty: '中級',
+        q: 'LAN内の端末が、同じネットワーク外のインターネット上のサーバへ通信しようとするとき、最初にパケットを送り出す出口（中継ルータ）のIPアドレスを何というか。',
+        choices: ['デフォルトゲートウェイ', 'サブネットマスク', 'ループバックアドレス', 'ブロードキャストアドレス'],
+        answer: 0,
+        exp: '異なるネットワークへ出ていくための標準の出入り口（ルータ）のIPアドレスを「デフォルトゲートウェイ」といいます。'
+      },
+      {
+        category: 'network', difficulty: '中級',
+        q: 'インターネットなどの公衆回線上に、暗号化と認証技術を用いて仮想的な専用線（トンネル）を構築し、拠点間やテレワーク端末から安全に社内LANへ接続する技術を何というか。',
+        choices: ['VPN（Virtual Private Network）', 'DNS（Domain Name System）', 'FTP（File Transfer Protocol）', 'NTP（Network Time Protocol）'],
+        answer: 0,
+        exp: '公衆インターネットを通りながらも通信内容をカプセル化・暗号化することで、専用線のように安全に通信できる技術が VPN です。'
+      },
+      {
+        category: 'network', difficulty: '中級',
+        q: '関係データベース（RDB）において、1つの表（テーブル）の横1行分のデータの集まりを表す用語と、縦1列分の項目を表す用語の正しい組み合わせはどれか。',
+        choices: ['横1行：レコード（組・タプル） ／ 縦1列：フィールド（属性・カラム）', '横1行：フィールド（属性） ／ 縦1列：レコード（組）', '横1行：主キー ／ 縦1列：外部キー', '横1行：スキーマ ／ 縦1列：インデックス'],
+        answer: 0,
+        exp: 'RDBの表において、横の1件分のデータ行を「レコード」、縦の項目列を「フィールド（またはカラム・属性）」と呼びます。'
+      },
+      {
+        category: 'network', difficulty: '中級',
+        q: 'データの散らばり具合（ばらつき）を表す指標のうち、各データと平均値との差（偏差）を2乗して平均した値を「分散」といい、その分散の正の平方根をとったものを何というか。',
+        choices: ['標準偏差', '四分位範囲', '相関係数', '中央値'],
+        answer: 0,
+        exp: '分散は元のデータの単位が2乗されているため、正の平方根をとって元のデータと同じ単位に揃えた散らばりの指標が「標準偏差」です。'
+      },
+      {
+        category: 'network', difficulty: '中級',
+        q: '企業などで外部インターネットに公開するWebサーバやメールサーバを配置するために、社内ネットワークと外部ネットワークの中間に設ける緩衝地帯のネットワーク領域を何というか。',
+        choices: ['DMZ（非武装地帯）', 'LAN（構内通信網）', 'イントラネット', 'ダークウェブ'],
+        answer: 0,
+        exp: '外部公開サーバへの不正侵入が起きても社内LANへ直接被害が及ばないよう隔離された中間ネットワーク領域を DMZ（DeMilitarized Zone）といいます。'
+      },
+      {
+        category: 'network', difficulty: '中級',
+        q: '関係データベースにおいて、「生徒テーブル」の『クラスID』列が「クラステーブル」の主キー『クラスID』を参照しているとき、生徒テーブル側の『クラスID』列を何というか。',
+        choices: ['外部キー（フォーリンキー）', '主キー（プライマリキー）', 'スーパーキー', '代理キー'],
+        answer: 0,
+        exp: '他の表の主キーと関連付けるために設けられた列を「外部キー」といい、存在しないクラスIDの登録などを防ぐ「参照整合性制約」が働きます。'
+      },
+      {
+        category: 'network', difficulty: '中級',
+        q: 'IPアドレスの枯渇問題を解決するために導入された次世代プロトコル「IPv6」のアドレス長は何ビットか。',
+        choices: ['128ビット', '32ビット', '64ビット', '256ビット'],
+        answer: 0,
+        exp: 'IPv4の32ビット（約43億個）に対し、IPv6は128ビット（約340澗個＝2¹²⁸通り）の広大なアドレス空間を持ちます。'
+      },
+      {
+        category: 'network', difficulty: '中級',
+        q: '国や自治体、企業などが保有する公共データを、誰でも営利・非営利を問わず二次利用（加工・再配布・アプリ開発など）しやすい機械判読可能な形式で公開したものを何というか。',
+        choices: ['オープンデータ', 'パーソナルデータ', '機密データ', 'ダークデータ'],
+        answer: 0,
+        exp: '機械判読に適したデータ形式（CSV, JSON, XMLなど）かつ二次利用可能なルール（CCライセンス等）で公開された公共データを「オープンデータ」といいます。'
+      },
+      {
+        category: 'network', difficulty: '上級',
+        q: '動画配信や音声通話（VoIP）、オンラインゲームのリアルタイム通信などにおいて、再送制御による遅延よりも「リアルタイム性・低遅延」が重視されるためによく使われるトランスポート層のプロトコルはどれか。',
+        choices: ['UDP（User Datagram Protocol）', 'TCP（Transmission Control Protocol）', 'SMTP（Simple Mail Transfer Protocol）', 'FTP（File Transfer Protocol）'],
+        answer: 0,
+        exp: 'UDPはコネクション確立や再送制御を行わないコネクションレス型通信のため、ヘッダが小さく高速・低遅延でリアルタイム通信に適しています。'
+      },
+      {
+        category: 'network', difficulty: '上級',
+        q: '次のSQL文を実行したとき、どのような結果が得られるか。',
+        code: 'SELECT 部活, COUNT(*) FROM 生徒名簿\nGROUP BY 部活;',
+        choices: ['部活ごとの所属生徒数（レコード件数）を集計して表示する', '生徒名簿全体の合計人数だけを1行で表示する', '部活名が入力されている生徒の氏名一覧を五十音順に表示する', '所属人数が最も多い部活名だけを1つ表示する'],
+        answer: 0,
+        exp: 'GROUP BY 部活 で部活ごとにグループ化し、集計関数 COUNT(*) で各グループの行数（人数）をカウントします。'
+      },
+      {
+        category: 'network', difficulty: '上級',
+        q: 'Webサーバがブラウザへ送信した「SSL/TLSサーバ証明書」の正当性を、ブラウザが検証する手順として正しいものはどれか。',
+        choices: ['証明書に付与された認証局（CA）のデジタル署名を、ブラウザにあらかじめ登録されている認証局の公開鍵で復号・検証する', '証明書に書かれたWebサーバの秘密鍵を使って、ブラウザのIPアドレスを暗号化する', 'Webサーバに電話をかけて、ドメイン名の所有者に口頭でパスワードを確認する', '証明書の有効期限が切れている場合のみ、自動的に新しい証明書を発行して上書きする'],
+        answer: 0,
+        exp: 'ブラウザやOSには信頼できるルート認証局（CA）の公開鍵が内蔵されており、それを使ってサーバ証明書の電子署名を検証することで正規のサイトであることを確認します。'
+      },
+      {
+        category: 'network', difficulty: '上級',
+        q: '関係データベースの正規化において、1つのセル（列）の中に「サッカー, 野球」のように複数の値がカンマ区切りで入っている状態を解消し、1つのセルに1つの値だけが入るように整理する段階を何というか。',
+        choices: ['第1正規化', '第2正規化', '第3正規化', '非正規化'],
+        answer: 0,
+        exp: '繰り返し項目や複数値の格納を排除し、すべての属性が単一値（原子値）を持つようにする最初のステップが「第1正規化」です。'
+      },
+      {
+        category: 'network', difficulty: '上級',
+        q: '2つの量的変数 x（勉強時間）と y（テスト得点）の散布図から求めた単回帰直線が「y = 5x + 30」であった。この式から予測される勉強時間 x = 6 時間のときの得点と、傾き「5」が表す意味の正しい組み合わせはどれか。',
+        choices: ['予測得点：60点 ／ 傾きの意味：勉強時間が1時間増えるごとに得点が平均して5点上がる', '予測得点：35点 ／ 傾きの意味：勉強時間が5時間増えるごとに得点が1点上がる', '予測得点：185点 ／ 傾きの意味：勉強時間が0時間のときの得点が5点である', '予測得点：60点 ／ 傾きの意味：相関係数が5.0であることを示す'],
+        answer: 0,
+        exp: 'x = 6 を代入すると y = 5×6 + 30 = 60点。回帰直線の傾き a は「説明変数 x が1単位増加したときの目的変数 y の平均的な増加量」を表します。'
+      },
+      {
+        category: 'network', difficulty: '上級',
+        q: '相関係数の性質に関する記述として、誤っているものはどれか。',
+        choices: ['2つの変数の間に強いU字型（二次関数的）の曲線関係がある場合、相関係数は必ず +1 または -1 に近い値になる', '元のデータに極端な外れ値が1つだけ含まれていると、相関係数の値が大きく変化することがある', '相関係数は単位に依存しないため、身長を「cm」から「m」に換算しても相関係数の値は変わらない', '相関係数が +0.9 と高くても、それだけで「一方が原因でもう一方が結果である（因果関係）」とは断定できない'],
+        answer: 0,
+        exp: '相関係数はあくまで「直線的な関係（線形相関）」の強さを測る指標であるため、U字型や円形の強い関係があっても直線で近似できない場合は相関係数が 0 に近くなります。'
+      },
+      {
+        category: 'network', difficulty: '上級',
+        q: 'Web上の外部サービス（天気予報APIや地図APIなど）からプログラムでデータを自動取得する際によく使われる、人間にも読みやすく構造化された軽量なテキストデータ形式はどれか。',
+        choices: ['JSON（JavaScript Object Notation）', 'JPEG', 'MP3', 'EXE'],
+        answer: 0,
+        exp: 'Web APIのデータ交換フォーマットとして現在最も標準的に使われているのが、キーと値のペアで階層構造を表現できる JSON 形式です。'
+      },
+      {
+        category: 'network', difficulty: '上級',
+        q: '無線LAN（Wi-Fi）アクセスポイントのセキュリティ対策として、接続を許可する端末の物理アドレスをあらかじめアクセスポイントに登録しておく機能を何というか。',
+        choices: ['MACアドレスフィルタリング', 'ESSIDステルス機能', 'WPS機能', 'ローミング機能'],
+        answer: 0,
+        exp: '許可リスト（ホワイトリスト）に登録されたMACアドレスを持つ端末だけを接続させる制限機能が MACアドレスフィルタリングです（ただしMACアドレスの詐称リスクがあるためWPA2/WPA3の暗号化と併用します）。'
+      },
+      {
+        category: 'network', difficulty: '鬼',
+        q: 'CIDR表記で「192.168.1.0/26」と表されるIPv4サブネットにおいて、ネットワークアドレスとブロードキャストアドレスを除いた、実際にコンピュータ（ホスト）へ割り当て可能なIPアドレスの最大個数はいくつか。',
+        choices: ['62個', '64個', '30個', '254個'],
+        answer: 0,
+        exp: 'プレフィックス長が /26 なのでホスト部は 32 - 26 = 6ビットです。全アドレス数は 2⁶ = 64個、そこからネットワークアドレスとブロードキャストアドレスの2個を除いた 64 - 2 = 62個がホストに割り当て可能です。'
+      },
+      {
+        category: 'network', difficulty: '鬼',
+        q: '同一LAN内において、通信相手の「IPアドレス」は分かっているが「MACアドレス」が分からないとき、ブロードキャスト通信を使って相手のMACアドレスを問い合わせて取得するプロトコルはどれか。',
+        choices: ['ARP（Address Resolution Protocol）', 'DNS（Domain Name System）', 'DHCP（Dynamic Host Configuration Protocol）', 'ICMP（Internet Control Message Protocol）'],
+        answer: 0,
+        exp: 'IPアドレスからMACアドレスを解決（取得）するプロトコルが ARP です。反対にMACアドレスからIPアドレスを取得する仕組みは RARP などと呼ばれます。'
+      },
+      {
+        category: 'network', difficulty: '鬼',
+        q: 'ルータが受信したIPパケットの宛先IPアドレスをルーティングテーブルと照合する際、複数の経路エントリに一致した場合に「サブネットマスクのビット長（プレフィックス長）が最も長い経路を優先して選択する」原則を何というか。',
+        choices: ['最長一致原則（ロンゲストマッチ）', '先入れ先出し原則（FIFO）', '最小コスト優先原則', 'ラウンドロビン方式'],
+        answer: 0,
+        exp: 'より具体的（ネットワーク範囲が狭くプレフィックス長が長い）な経路情報を優先して転送先を決定するルールが「最長一致原則（ロンゲストマッチ）」です。'
+      },
+      {
+        category: 'network', difficulty: '鬼',
+        q: 'データベースのトランザクション処理が満たすべき4つの性質「ACID特性」のうち、「トランザクション内の処理がすべて完了するか、途中で失敗した場合はまったく実行されなかった状態（ロールバック）に戻るか、のどちらかであることを保証する性質」はどれか。',
+        choices: ['原子性（Atomicity）', '一貫性（Consistency）', '独立性（Isolation）', '耐久性（Durability）'],
+        answer: 0,
+        exp: '銀行振込の「出金」と「入金」のように、一連の処理が途中で止まって片方だけ実行されることを防ぐ「All or Nothing」の性質を原子性（Atomicity）といいます。'
+      },
+      {
+        category: 'network', difficulty: '鬼',
+        q: 'データが正規分布に従うとき、「平均値 ± 標準偏差（μ ± 1σ）」の範囲内に含まれるデータの割合と、「平均値 ± 2×標準偏差（μ ± 2σ）」の範囲内に含まれるデータの割合の組み合わせとして、最も近いものはどれか。',
+        choices: ['μ ± 1σ：約 68% ／ μ ± 2σ：約 95%', 'μ ± 1σ：約 50% ／ μ ± 2σ：約 75%', 'μ ± 1σ：約 95% ／ μ ± 2σ：約 99.7%', 'μ ± 1σ：約 34% ／ μ ± 2σ：約 68%'],
+        answer: 0,
+        exp: '正規分布では、平均から±1標準偏差以内に約68.3%、±2標準偏差以内に約95.4%、±3標準偏差以内に約99.7%のデータが分布します（68-95-99.7則）。'
+      },
+      {
+        category: 'network', difficulty: '鬼',
+        q: '季節変動や短期的なノイズを含む時系列データ（日別の売上や気温など）から、直近 k 個のデータの平均を1期ずつずらしながら計算し、長期的な傾向（トレンド）を滑らかに把握する統計手法を何というか。',
+        choices: ['移動平均法', '重回帰分析', 'クラスター分析', '主成分分析'],
+        answer: 0,
+        exp: '7日間移動平均（曜日変動の除去）や12か月移動平均（季節変動の除去）のように、一定区間の平均をずらしながら算出してトレンドを抽出する手法が移動平均法です。'
+      },
+      {
+        category: 'network', difficulty: '鬼',
+        q: 'AIの機械学習において、訓練データ（学習用データ）に対して過度に適合しすぎた結果、訓練データでは高い正解率を出すのに、未知のテストデータに対しては予測精度が著しく低下してしまう現象を何というか。',
+        choices: ['過学習（オーバーフィッティング）', '強化学習', '転移学習', '次元削減'],
+        answer: 0,
+        exp: '学習データのノイズや細かい特徴まで丸暗記してしまい、未知データへの汎用的な予測能力（汎化性能）が損なわれる現象を「過学習（オーバーフィッティング）」といいます。'
+      },
+      {
+        category: 'network', difficulty: '鬼',
+        q: 'SQLにおいて、左側のテーブル（テーブルA）のすべてのレコードを必ず結果に残し、右側のテーブル（テーブルB）に一致するレコードが存在しない場合は NULL で埋めて結合する結合方式はどれか。',
+        choices: ['左外部結合（LEFT OUTER JOIN）', '内部結合（INNER JOIN）', '交差結合（CROSS JOIN）', '自己結合（SELF JOIN）'],
+        answer: 0,
+        exp: '双方に一致する行だけを抽出するのが INNER JOIN、片方の表の全行を保持しつつ一致しない列を NULL として結合するのが外部結合（LEFT / RIGHT OUTER JOIN）です。'
+      },
+      // --- ネットワークとデータ 追加問題② (20問) ---
+      {
+        category: 'network', difficulty: '初級',
+        q: 'WebブラウザとWebサーバの間で、HTML文書や画像などのWebコンテンツを送受信する際に使われる基本プロトコルはどれか。',
+        choices: ['HTTP（Hypertext Transfer Protocol）', 'SMTP（Simple Mail Transfer Protocol）', 'POP3（Post Office Protocol 3）', 'ARP（Address Resolution Protocol）'],
+        answer: 0,
+        exp: 'WebブラウザがWebサーバへページを要求（リクエスト）し、サーバがHTML等を返す（レスポンス）通信規約が HTTP（暗号化版は HTTPS）です。'
+      },
+      {
+        category: 'network', difficulty: '初級',
+        q: '家庭や学校のLAN内部で自由に使用できる「プライベートIPアドレス」の範囲に含まれているものはどれか。',
+        choices: ['192.168.0.0 ～ 192.168.255.255', '8.8.8.0 ～ 8.8.8.255', '1.1.1.0 ～ 1.1.1.255', '255.255.255.0 ～ 255.255.255.255'],
+        answer: 0,
+        exp: 'プライベートIPアドレスはクラスA（10.0.0.0/8）、クラスB（172.16.0.0/12）、クラスC（192.168.0.0/16）の3つの範囲が予約されています。'
+      },
+      {
+        category: 'network', difficulty: '初級',
+        q: 'データの散らばり具合を表す指標のうち、データの中の「最大値 − 最小値」で計算される最も単純な指標を何というか。',
+        choices: ['範囲（レンジ）', '中央値（メジアン）', '最頻値（モード）', '相関係数'],
+        answer: 0,
+        exp: '最大値と最小値の差が「範囲（レンジ）」です。計算は簡単ですが、極端な外れ値が1つあるだけで値が大きく変わる特徴があります。'
+      },
+      {
+        category: 'network', difficulty: '初級',
+        q: '無線LAN（Wi-Fi）のアクセスポイントを識別するためにつけられるネットワーク名のことを何というか。',
+        choices: ['SSID（Service Set Identifier）', 'URL（Uniform Resource Locator）', 'SQL（Structured Query Language）', 'CPU（Central Processing Unit）'],
+        answer: 0,
+        exp: 'スマホやPCのWi-Fi設定画面に表示されるネットワーク識別名が SSID（または ESSID）です。'
+      },
+      {
+        category: 'network', difficulty: '初級',
+        q: 'データを「行」と「列」からなる二次元の表（テーブル）の形式で管理し、共通の項目（キー）によって複数の表を関連付けて扱うデータベースモデルを何というか。',
+        choices: ['関係データベース（リレーショナルデータベース：RDB）', '階層型データベース', 'ネットワーク型データベース', 'シリアルファイルシステム'],
+        answer: 0,
+        exp: '現在の業務システムやWebサービスで最も標準的に使われている、表形式でデータを管理しSQLで操作するデータベースが関係データベース（RDB）です。'
+      },
+      {
+        category: 'network', difficulty: '中級',
+        q: 'TCP/IPの4階層モデル（アプリケーション層・トランスポート層・インターネット層・ネットワークインタフェース層）において、IPアドレスを用いて異なるネットワーク間の経路選択（ルーティング）を行う層はどれか。',
+        choices: ['インターネット層', 'アプリケーション層', 'トランスポート層', 'ネットワークインタフェース層'],
+        answer: 0,
+        exp: 'IP（Internet Protocol）が動作し、送信元から宛先IPアドレスまでの最適な経路制御を行うのは「インターネット層」です。'
+      },
+      {
+        category: 'network', difficulty: '中級',
+        q: 'Webブラウザに「https://www.example.jp/」と入力してからWebページが表示されるまでの通信手順において、最初に行われる処理はどれか。',
+        choices: ['DNSサーバに問い合わせて、ドメイン名「www.example.jp」に対応するIPアドレスを取得する（名前解決）', 'Webサーバからすべての画像ファイルを一括でダウンロードする', 'ルータの電源を自動的に再起動してMACアドレスを変更する', 'SMTPサーバに接続してWebページのHTMLをメールで送信する'],
+        answer: 0,
+        exp: 'インターネット上の通信には宛先のIPアドレスが不可欠であるため、まずDNSによる名前解決を行ってIPアドレスを調べてからTCP接続・HTTP(S)通信を開始します。'
+      },
+      {
+        category: 'network', difficulty: '中級',
+        q: 'クラウドコンピューティングの提供形態のうち、Webメールやオンライン表計算ソフトのように、ソフトウェアのインストール不要でインターネット経由ですぐにアプリケーション機能を利用できる形態はどれか。',
+        choices: ['SaaS（Software as a Service）', 'PaaS（Platform as a Service）', 'IaaS（Infrastructure as a Service）', 'オンプレミス（On-Premises）'],
+        answer: 0,
+        exp: 'インフラ基盤のみ提供するのが IaaS、アプリ開発・実行環境を提供するのが PaaS、完成したソフトウェアをサービスとして提供するのが SaaS です。'
+      },
+      {
+        category: 'network', difficulty: '中級',
+        q: '関係データベース（RDB）の特定の列に「インデックス（索引）」を設定した場合のメリットとデメリットの正しい組み合わせはどれか。',
+        choices: ['メリット：検索速度が大幅に向上する ／ デメリット：データの追加・更新・削除時に索引の更新処理が発生し記憶容量も増える', 'メリット：データの暗号化強度が上がる ／ デメリット：SQLのSELECT文が使えなくなる', 'メリット：表の行数が自動的に半分になる ／ デメリット：主キーが削除される', 'メリット：インターネット接続が不要になる ／ デメリット：文字コードがASCIIに固定される'],
+        answer: 0,
+        exp: '本の巻末索引と同じで、検索（SELECT）は劇的に速くなりますが、レコードの挿入・変更・削除（INSERT/UPDATE/DELETE）のたびにインデックスも書き換えるオーバーヘッドが生じます。'
+      },
+      {
+        category: 'network', difficulty: '中級',
+        q: 'データの散らばりを表す「四分位範囲（IQR）」の計算式と特徴として、正しいものはどれか。',
+        choices: ['「第3四分位数 − 第1四分位数」で求められ、データの両端にある極端な外れ値の影響を受けにくい', '「最大値 − 最小値」で求められ、全データのちょうど100%が含まれる範囲を表す', '「平均値 ÷ 標準偏差」で求められ、常に 0 から 1 の間の値をとる', '「第2四分位数 − 最小値」で求められ、平均値と必ず一致する'],
+        answer: 0,
+        exp: 'データを4等分したときの真ん中50%の区間幅（Q3 - Q1）が四分位範囲であり、中央値と同様に外れ値の影響を受けにくい頑健な散らばりの指標です。'
+      },
+      {
+        category: 'network', difficulty: '上級',
+        q: '関係データベースの正規化における「第2正規化」と「第3正規化」の処理内容の正しい組み合わせはどれか。',
+        choices: ['第2正規化：複合主キーの一部にのみ依存する「部分関数従属」を別表に分離する ／ 第3正規化：主キー以外の列を経由して依存する「推移的関数従属」を別表に分離する', '第2正規化：1つのセルに入った複数値を分割する ／ 第3正規化：すべての主キーを削除する', '第2正規化：表を1つに結合する ／ 第3正規化：データを降順に並べ替える', '第2正規化：NULL値を0に置き換える ／ 第3正規化：外部キーをすべて文字列型に変換する'],
+        answer: 0,
+        exp: '第1正規化（繰り返し排除）→ 第2正規化（部分関数従属の排除）→ 第3正規化（推移的関数従属の排除）の順に表を分割することで、更新時異常やデータ重複を防ぎます。'
+      },
+      {
+        category: 'network', difficulty: '上級',
+        q: 'Webブラウザやプロキシサーバ、CDN（コンテンツ配信ネットワーク）において、一度取得したWebページや画像データを手元に一時保存し、次回以降のアクセス時に高速に表示するとともに通信量を削減する仕組みを何というか。',
+        choices: ['キャッシュ（Cache）', 'スプーリング（Spooling）', 'トンネリング（Tunneling）', 'ポーリング（Polling）'],
+        answer: 0,
+        exp: 'よく利用されるデータを近くの高速な記憶領域に一時保存して再利用する仕組みを「キャッシュ」といいます。'
+      },
+      {
+        category: 'network', difficulty: '上級',
+        q: 'ネットワーク通信の性能指標である「スループット」と「レイテンシ（遅延時間）」の違いとして、正しいものはどれか。',
+        choices: ['スループットは単位時間あたりに実際に転送できたデータ量（bps）であり、レイテンシはデータを送信してから相手に到着・応答するまでの待ち時間（ms）である', 'スループットはケーブルの物理的な長さ（m）であり、レイテンシは接続されているパソコンの台数である', 'スループットは値が小さいほど高速であり、レイテンシは値が大きいほどリアルタイム性に優れる', 'どちらも暗号鍵のビット長を表す単位である'],
+        answer: 0,
+        exp: '道路に例えると、スループットは「1時間に通過できる車の台数（道幅・実効速度）」、レイテンシは「出発地から目的地に着くまでの所要時間（応答遅延）」に相当します。'
+      },
+      {
+        category: 'network', difficulty: '上級',
+        q: '統計的仮説検定において、「帰無仮説が正しいと仮定したとき、実際に観測されたデータ以上に極端な結果が得られる確率」を表す値を何といい、通常どのように判断するか。',
+        choices: ['p値（有意確率）といい、あらかじめ定めた有意水準 α（例：0.05）より小さければ帰無仮説を棄却する', '決定係数 R² といい、0.05 より大きければ帰無仮説を棄却する', 'z得点といい、常に負の値になったときだけ帰無仮説を採択する', '相関係数 r といい、0 に近いほど統計的に有意な差があると判断する'],
+        answer: 0,
+        exp: 'p値が有意水準（5%や1%など）を下回る場合、「偶然ではめったに起こらない現象が起きた」と判断して帰無仮説を棄却し、対立仮説を採択します。'
+      },
+      {
+        category: 'network', difficulty: '上級',
+        q: '分類モデルの評価指標における「適合率（Precision）」と「再現率（Recall）」の定義として、正しいものはどれか。',
+        choices: ['適合率：陽性と予測したデータのうち実際に陽性だった割合 ／ 再現率：実際に陽性であるデータのうち正しく陽性と予測できた割合', '適合率：全データのうち正しく予測できた割合 ／ 再現率：陰性と予測したデータのうち実際に陽性だった割合', '適合率：モデルの学習にかかった時間 ／ 再現率：テストデータの件数', '適合率と再現率は常にまったく同じ数値になる'],
+        answer: 0,
+        exp: '迷惑メール判定でいえば、適合率は「迷惑メールと判定したもののうち本当に迷惑メールだった割合（誤検知の少なさ）」、再現率は「本当の迷惑メール全体のうち何割を漏れなくブロックできたか（見逃しの少なさ）」を表します。'
+      },
+      {
+        category: 'network', difficulty: '鬼',
+        q: 'データベースの同時実行制御（ロック機構）における「共有ロック」と「排他ロック」の動作として、正しいものはどれか。',
+        choices: ['データ読み取り時は複数のトランザクションに共有ロックを同時に許可するが、データ更新時は他の読み取り・更新をすべて待たせる排他ロックをかける', 'データ更新時は複数のトランザクションに同時に書き込みを許可し、読み取り時は1人ずつ順番待ちをさせる', '共有ロックはネットワーク上の全員にパスワードを公開する機能であり、排他ロックは電源を切る機能である', 'ロック機構を使うとデッドロックは数学的に絶対に発生しなくなる'],
+        answer: 0,
+        exp: '参照（SELECT）同士はデータを壊さないため「共有ロック」で同時実行を許し、変更（UPDATE等）を行う際はデータの不整合（ダーティリード等）を防ぐため「排他ロック」で独占します。'
+      },
+      {
+        category: 'network', difficulty: '鬼',
+        q: '無線LAN（IEEE 802.11）で採用されているアクセス制御方式「CSMA/CA（搬送波感知多重アクセス／衝突回避方式）」の仕組みとして、正しいものはどれか。',
+        choices: ['他の端末が電波を発信していないか確認し、空きを確認した後もランダムな待ち時間（バックオフ時間）を置いてから送信することで衝突を回避する', '送信しながら同時に受信して衝突を検知し、衝突が起きたらジャム信号を送って即座に中止する', '中央のルータが1ミリ秒ごとに全端末へ順番に送信許可証（トークン）を郵送する', 'すべての端末が常に最大出力で同時に電波を送り続け、強い電波だけを優先する'],
+        answer: 0,
+        exp: '有線LAN（CSMA/CD）と異なり無線では送信中の衝突検知が困難なため、送信前にキャリアセンスとランダム待機を行って衝突を未然に防ぐ「CSMA/CA」を採用しています。'
+      },
+      {
+        category: 'network', difficulty: '鬼',
+        q: 'IPv6アドレス「2001:0db8:0000:0000:0000:0000:1428:0057」を、IPv6の標準的な短縮表記ルールに従って最も短く省略したものはどれか。',
+        choices: ['2001:db8::1428:57', '2001:db8:0:0:0:0:1428:57', '2001:db8::1428::57', '21:db8::1428:57'],
+        answer: 0,
+        exp: '各ブロック内の先頭の0（0db8→db8, 0057→57）は省略でき、連続する0000のブロックはアドレス全体で1か所に限り「::」へ短縮できます（:: を2か所以上使うとゼロの個数が復元できなくなるため不可）。'
+      },
+      {
+        category: 'network', difficulty: '鬼',
+        q: '重回帰分析において、複数の説明変数（例：身長と座高など）の間に非常に強い相関関係があるとき、回帰係数の標準誤差が大きくなり推定値が不安定になったり符号が逆転したりする問題を何というか。',
+        choices: ['多重共線性（マルチコリニアリティ）', '疑似相関（スパリアス相関）', '標本化定理（サンプリング定理）', '正規化（ノーマライゼーション）'],
+        answer: 0,
+        exp: '説明変数同士が強く相関していると個々の変数の影響を分離できなくなる「多重共線性（マルチコリニアリティ）」が生じるため、VIF値の確認や一方の変数の除外などの対処を行います。'
+      },
+      {
+        category: 'network', difficulty: '鬼',
+        q: 'IoTデバイスとクラウド間の通信で広く使われるプロトコル「MQTT」の特徴として、最も適切なものはどれか。',
+        choices: ['ブローカーを介したパブリッシュ／サブスクライブ型通信を採用し、制御ヘッダが最小2バイトと非常に軽量なため、低消費電力・狭帯域のIoT機器に適している', '動画や音声を最高画質で配信するために、1パケットあたり数メガバイトの巨大なヘッダを持つ', 'WebブラウザでHTMLを表示するためだけに開発されたプロトコルであり、暗号化には一切対応していない', '端末同士が必ず有線の電話回線で1対1に直結していなければ通信できない'],
+        answer: 0,
+        exp: 'MQTTは軽量なメッセージングプロトコルで、多数のセンサー端末（Publisher）からブローカー経由でデータ収集サーバ（Subscriber）へ効率よくデータを配信できます。'
+      }
+    ];
+
+    // =========================================================================
+    // 3. Web Audio API 電子サウンドエフェクト（外部ファイル不要）
+    // =========================================================================
+    const sound = {
+      enabled: true,
+      ctx: null,
+      init() {
+        if (!this.ctx) {
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          if (AudioCtx) {
+            this.ctx = new AudioCtx();
+          }
+        }
+        if (this.ctx && this.ctx.state === 'suspended') {
+          this.ctx.resume().catch(() => {});
+        }
+      },
+      playTone(freq, type = 'sine', duration = 0.08, delay = 0, gainVal = 0.08) {
+        if (!this.enabled) return;
+        try {
+          this.init();
+          if (!this.ctx) return;
+          const now = this.ctx.currentTime + delay;
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+          osc.type = type;
+          osc.frequency.setValueAtTime(freq, now);
+          gain.gain.setValueAtTime(gainVal, now);
+          gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+          osc.connect(gain);
+          gain.connect(this.ctx.destination);
+          osc.start(now);
+          osc.stop(now + duration);
+        } catch (e) {
+          // 音声再生エラーは無視
+        }
+      },
+      playClick() {
+        this.playTone(880, 'triangle', 0.055, 0, 0.06);
+      },
+      playCorrect() {
+        this.playTone(659.25, 'sine', 0.11, 0, 0.09);    // E5
+        this.playTone(880.00, 'sine', 0.18, 0.09, 0.10); // A5
+      },
+      playWrong() {
+        this.playTone(220, 'sawtooth', 0.14, 0, 0.07);
+        this.playTone(175, 'sawtooth', 0.22, 0.11, 0.07);
+      },
+      playFanfare() {
+        this.playTone(523.25, 'triangle', 0.12, 0, 0.09);    // C5
+        this.playTone(659.25, 'triangle', 0.12, 0.10, 0.09); // E5
+        this.playTone(783.99, 'triangle', 0.12, 0.20, 0.09); // G5
+        this.playTone(1046.5, 'triangle', 0.28, 0.30, 0.11); // C6
+      }
+    };
+
+    // =========================================================================
+    // 4. アプリケーション状態 & ユーティリティ関数
+    // =========================================================================
+    const state = {
+      selectedCategory: 'all',
+      selectedDifficulty: '初級',
+      selectedCount: 10,
+      hasTimer: true,
+      maxTime: 15.0,
+      timeLeft: 15.0,
+      timerInterval: null,
+      quizQuestions: [],
+      currentIndex: 0,
+      score: 0,
+      streak: 0,
+      maxStreak: 0,
+      isAnswered: false,
+      userAnswers: [],
+      reviewMode: 'all',
+      reviewList: [],
+      reviewIndex: 0
+    };
+
+    function getCategoryObj(id) {
+      return CATEGORIES.find(c => c.id === id) || CATEGORIES[0];
+    }
+
+    function getFilteredPool() {
+      return QUESTIONS.filter(q => {
+        const matchCat = state.selectedCategory === 'all' || q.category === state.selectedCategory;
+        const matchDiff = state.selectedDifficulty === 'ミックス' || q.difficulty === state.selectedDifficulty;
+        return matchCat && matchDiff;
+      });
+    }
+
+    function shuffleArray(array) {
+      const arr = [...array];
+      for (let i = arr.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [arr[i], arr[j]] = [arr[j], arr[i]];
+      }
+      return arr;
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#039;');
+    }
+
+    function showScreen(screenName) {
+      stopTimer();
+      const screens = ['home', 'settings', 'quiz', 'result', 'review'];
+      screens.forEach(name => {
+        const el = document.getElementById(`screen-${name}`);
+        if (el) {
+          if (name === screenName) {
+            el.classList.remove('hidden');
+            el.classList.remove('fade-in');
+            void el.offsetWidth;
+            el.classList.add('fade-in');
+          } else {
+            el.classList.add('hidden');
+          }
+        }
+      });
+    }
+
+    // =========================================================================
+    // 5. 画面1（最初の画面：分野選択・正五角形レイアウト）レンダリング
+    // =========================================================================
+    function renderHomeSelections() {
+      const catGrid = document.getElementById('category-grid');
+      if (!catGrid) return;
+      catGrid.innerHTML = '';
+
+      // 画面幅に応じて正五角形の中心・半径を調整し、大きめボタンでも重ならないよう配置
+      const isDesktop = window.innerWidth >= 640;
+      const cx = isDesktop ? 42 : 40;
+      const cy = isDesktop ? 50 : 49;
+      const rx = isDesktop ? 21.5 : 27.5; // 横方向半径 (%)
+      const ry = isDesktop ? 35.5 : 34.5; // 縦方向半径 (%)
+
+      // 正五角形の5頂点座標を計算（上頂点を「全分野」として時計回りに配置）
+      const vertices = CATEGORIES.map((_, index) => {
+        const angle = -Math.PI / 2 + (2 * Math.PI * index) / CATEGORIES.length;
+        return {
+          x: cx + rx * Math.cos(angle),
+          y: cy + ry * Math.sin(angle)
+        };
+      });
+
+      // 背面に五角形の外周フレームのみを描画（中の線はなし）
+      const polygonPoints = vertices.map(v => `${v.x},${v.y}`).join(' ');
+
+      const svgOverlay = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+      svgOverlay.setAttribute('viewBox', '0 0 100 100');
+      svgOverlay.setAttribute('preserveAspectRatio', 'none');
+      svgOverlay.setAttribute('class', 'pointer-events-none absolute inset-0 w-full h-full');
+      svgOverlay.innerHTML = `
+        <polygon points="${polygonPoints}" fill="rgba(6, 182, 212, 0.08)" stroke="rgba(34, 211, 238, 0.65)" stroke-width="1.05" />
+      `;
+      catGrid.appendChild(svgOverlay);
+
+      // 5つの分野ボタンを正五角形の各頂点に配置（大きめサイズ）
+      CATEGORIES.forEach((cat, index) => {
+        const isSelected = state.selectedCategory === cat.id;
+        const pos = vertices[index];
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.style.left = `${pos.x}%`;
+        btn.style.top = `${pos.y}%`;
+        btn.className = `circle-btn pentagon-node w-[88px] h-[88px] sm:w-[116px] sm:h-[116px] p-1.5 sm:p-2.5 border-[3px] sm:border-4 ${
+          isSelected
+            ? 'is-selected z-10 border-white bg-gradient-to-br from-cyan-300 via-sky-400 to-blue-500 text-slate-950 selected-glow'
+            : 'border-cyan-500 bg-cyan-50 hover:bg-white hover:border-cyan-300 text-slate-950 shadow-[0_6px_20px_rgba(0,0,0,0.85)]'
+        }`;
+        btn.innerHTML = `
+          <span class="text-lg sm:text-2xl leading-none mb-0.5">${cat.icon}</span>
+          <span class="font-black text-[10px] sm:text-xs leading-tight line-clamp-2 px-0.5">${cat.name}</span>
+          <span class="font-mono-tech text-[8px] sm:text-[9px] mt-0.5 px-1.5 py-0.2 rounded-full font-extrabold ${
+            isSelected
+              ? 'bg-slate-950 text-cyan-300'
+              : 'bg-slate-900 text-cyan-300'
+          }">${isSelected ? `● ${cat.code}` : `0x_${cat.code}`}</span>
+        `;
+        btn.addEventListener('click', () => {
+          sound.playClick();
+          state.selectedCategory = cat.id;
+          renderHomeSelections();
+        });
+        catGrid.appendChild(btn);
+      });
+
+      // 「次へ」ボタンを5角形の右隣より少し下に配置（大きめサイズ）
+      const nextBtn = document.createElement('button');
+      nextBtn.id = 'to-settings-btn';
+      nextBtn.type = 'button';
+      nextBtn.className = 'circle-btn !absolute right-1.5 bottom-2 sm:right-8 sm:bottom-5 w-[84px] h-[84px] sm:w-[110px] sm:h-[110px] bg-gradient-to-br from-amber-300 via-amber-400 to-orange-500 hover:from-amber-200 hover:to-orange-400 border-4 border-white text-slate-950 font-extrabold shadow-[0_0_26px_rgba(251,191,36,0.75)] hover:scale-105 z-10';
+      nextBtn.innerHTML = `
+        <span class="text-lg sm:text-2xl leading-none">➔</span>
+        <span class="text-xs sm:text-base font-black leading-tight mt-0.5">次へ</span>
+        <span class="font-mono-tech text-[8px] sm:text-[9.5px] font-extrabold bg-slate-950 text-amber-300 px-1.5 rounded-full mt-0.5">EXEC</span>
+      `;
+      nextBtn.addEventListener('click', () => {
+        sound.playClick();
+        renderSettingsScreen();
+        showScreen('settings');
+      });
+      catGrid.appendChild(nextBtn);
+    }
+
+    // =========================================================================
+    // 6. 画面2（次の画面：難易度・制限時間・問題数選択）レンダリング
+    // =========================================================================
+    function renderSettingsScreen() {
+      const catObj = getCategoryObj(state.selectedCategory);
+      const pool = getFilteredPool();
+      const maxAvailable = pool.length;
+
+      document.getElementById('selected-condition-badge').innerHTML = `
+        <span>&gt; ${catObj.icon} [${catObj.code}] ${catObj.name}</span>
+        <span class="text-cyan-500">/</span>
+        <span>${state.selectedDifficulty}</span>
+      `;
+      document.getElementById('available-count-text').textContent = `${maxAvailable}問`;
+
+      // 1. 難易度選択（大きめの真円デジタルノードボタン）
+      const diffGrid = document.getElementById('difficulty-grid');
+      diffGrid.innerHTML = '';
+      DIFFICULTIES.forEach(diff => {
+        const isSelected = state.selectedDifficulty === diff.id;
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = `circle-btn w-16 h-16 sm:w-24 sm:h-24 p-1.5 border-[3px] ${
+          isSelected
+            ? 'border-white bg-gradient-to-br from-cyan-300 via-sky-400 to-blue-500 text-slate-950 selected-glow scale-105'
+            : 'border-cyan-500 bg-cyan-50 hover:bg-white hover:border-cyan-300 text-slate-950 shadow-[0_4px_16px_rgba(0,0,0,0.75)]'
+        }`;
+        btn.innerHTML = `
+          <span class="text-base sm:text-xl leading-none">${diff.icon}</span>
+          <span class="font-black text-[11px] sm:text-sm leading-tight mt-0.5">${diff.name}</span>
+          <span class="hidden sm:inline-block font-mono-tech text-[8.5px] font-extrabold px-1.5 rounded-full bg-slate-900 text-cyan-300 mt-0.5">${diff.code}</span>
+        `;
+        btn.addEventListener('click', () => {
+          sound.playClick();
+          state.selectedDifficulty = diff.id;
+          renderSettingsScreen();
+        });
+        diffGrid.appendChild(btn);
+      });
+
+      // 2. 制限時間の有無（大きめの真円デジタルノードボタン）
+      const timerGrid = document.getElementById('timer-grid');
+      timerGrid.innerHTML = '';
+      const timerOptions = [
+        { val: true, icon: '⏱', title: 'あり', sub: '15.0s' },
+        { val: false, icon: '📖', title: 'なし', sub: 'INF' }
+      ];
+
+      timerOptions.forEach(opt => {
+        const isSelected = state.hasTimer === opt.val;
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = `circle-btn w-[72px] h-[72px] sm:w-24 sm:h-24 p-1.5 border-[3px] ${
+          isSelected
+            ? 'border-white bg-gradient-to-br from-cyan-300 via-sky-400 to-blue-500 text-slate-950 selected-glow scale-105'
+            : 'border-cyan-500 bg-cyan-50 hover:bg-white hover:border-cyan-300 text-slate-950 shadow-[0_4px_16px_rgba(0,0,0,0.75)]'
+        }`;
+        btn.innerHTML = `
+          <span class="text-lg sm:text-2xl leading-none">${opt.icon}</span>
+          <span class="font-black text-xs sm:text-sm leading-tight mt-0.5">${opt.title}</span>
+          <span class="font-mono-tech text-[8.5px] sm:text-[9.5px] font-extrabold px-1.5 rounded-full bg-slate-900 text-cyan-300 mt-0.5">${opt.sub}</span>
+        `;
+        btn.addEventListener('click', () => {
+          sound.playClick();
+          state.hasTimer = opt.val;
+          renderSettingsScreen();
+        });
+        timerGrid.appendChild(btn);
+      });
+
+      // 3. 問題数選択（大きめの真円デジタルノードボタン）
+      const countGrid = document.getElementById('count-grid');
+      countGrid.innerHTML = '';
+
+      const options = maxAvailable < 5 ? [maxAvailable] : QUESTION_COUNTS;
+      if (!options.includes(state.selectedCount) || state.selectedCount > maxAvailable) {
+        const validOptions = options.filter(n => n <= maxAvailable);
+        state.selectedCount = validOptions.length > 0 ? validOptions[validOptions.length - 1] : maxAvailable;
+      }
+
+      options.forEach(num => {
+        const isDisabled = num > maxAvailable;
+        const isSelected = state.selectedCount === num;
+        const label = `${num}問`;
+
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.disabled = isDisabled;
+        btn.className = `circle-btn w-16 h-16 sm:w-20 sm:h-20 font-mono-tech border-[3px] font-black text-xs sm:text-base ${
+          isDisabled
+            ? 'opacity-30 cursor-not-allowed border-slate-700 bg-slate-900 text-slate-500'
+            : isSelected
+            ? 'border-white bg-gradient-to-br from-cyan-300 via-sky-400 to-blue-500 text-slate-950 selected-glow scale-105'
+            : 'border-cyan-500 bg-cyan-50 hover:bg-white hover:border-cyan-300 text-slate-950 shadow-[0_4px_16px_rgba(0,0,0,0.75)]'
+        }`;
+        btn.textContent = label;
+        btn.addEventListener('click', () => {
+          sound.playClick();
+          state.selectedCount = num;
+          renderSettingsScreen();
+        });
+        countGrid.appendChild(btn);
+      });
+    }
+
+    // =========================================================================
+    // 7. 画面3（クイズプレイ画面）ロジック
+    // =========================================================================
+    function startQuiz() {
+      const pool = getFilteredPool();
+      if (pool.length === 0) return;
+      const shuffled = shuffleArray(pool);
+      const count = Math.min(state.selectedCount, shuffled.length);
+
+      state.quizQuestions = shuffled.slice(0, count).map(q => {
+        const correctText = q.choices[q.answer];
+        const shuffledChoices = shuffleArray(q.choices);
+        const newAnswerIdx = shuffledChoices.indexOf(correctText);
+        return {
+          ...q,
+          choices: shuffledChoices,
+          answer: newAnswerIdx
+        };
+      });
+
+      state.currentIndex = 0;
+      state.score = 0;
+      state.streak = 0;
+      state.maxStreak = 0;
+      state.userAnswers = [];
+
+      showScreen('quiz');
+      renderQuestion();
+    }
+
+    function startTimer() {
+      stopTimer();
+      if (!state.hasTimer) {
+        document.getElementById('timer-active-view').classList.add('hidden');
+        document.getElementById('timer-unlimited-view').classList.remove('hidden');
+        return;
+      }
+
+      document.getElementById('timer-active-view').classList.remove('hidden');
+      document.getElementById('timer-unlimited-view').classList.add('hidden');
+
+      state.timeLeft = state.maxTime;
+      updateTimerUI();
+
+      state.timerInterval = setInterval(() => {
+        state.timeLeft = Math.max(0, state.timeLeft - 0.1);
+        updateTimerUI();
+
+        if (state.timeLeft <= 0) {
+          stopTimer();
+          handleAnswer(-1, true);
+        }
+      }, 100);
+    }
+
+    function stopTimer() {
+      if (state.timerInterval) {
+        clearInterval(state.timerInterval);
+        state.timerInterval = null;
+      }
+    }
+
+    function updateTimerUI() {
+      const secText = document.getElementById('timer-seconds-text');
+      const bar = document.getElementById('timer-bar');
+      const pct = (state.timeLeft / state.maxTime) * 100;
+
+      secText.textContent = `${state.timeLeft.toFixed(1)}s`;
+      bar.style.width = `${pct}%`;
+
+      if (state.timeLeft <= 4.0) {
+        bar.className = 'h-full bg-rose-500 transition-all duration-75 ease-linear';
+        secText.className = 'font-mono-tech text-xs font-extrabold text-rose-400 shrink-0 w-10 text-right';
+      } else if (state.timeLeft <= 8.0) {
+        bar.className = 'h-full bg-amber-400 transition-all duration-75 ease-linear';
+        secText.className = 'font-mono-tech text-xs font-extrabold text-amber-400 shrink-0 w-10 text-right';
+      } else {
+        bar.className = 'h-full bg-gradient-to-r from-cyan-400 to-blue-500 transition-all duration-75 ease-linear';
+        secText.className = 'font-mono-tech text-xs font-extrabold text-cyan-300 shrink-0 w-10 text-right';
+      }
+    }
+
+    function renderQuestion() {
+      state.isAnswered = false;
+      const q = state.quizQuestions[state.currentIndex];
+      const catObj = getCategoryObj(q.category);
+      const total = state.quizQuestions.length;
+
+      document.getElementById('quiz-diff-badge').textContent = q.difficulty;
+      document.getElementById('quiz-cat-badge').textContent = catObj.name;
+      document.getElementById('quiz-progress').textContent = `Q.${String(state.currentIndex + 1).padStart(2, '0')} / ${total}`;
+      document.getElementById('quiz-streak').textContent = `${state.streak} 連続`;
+      document.getElementById('quiz-score').textContent = `SCORE ${state.score}`;
+
+      document.getElementById('question-tag').textContent = `#${q.difficulty} / ${catObj.name}`;
+      document.getElementById('question-text').textContent = q.q;
+
+      const codeWrapper = document.getElementById('question-code-wrapper');
+      const codeEl = document.getElementById('question-code');
+      if (q.code) {
+        codeEl.textContent = q.code;
+        codeWrapper.classList.remove('hidden');
+      } else {
+        codeWrapper.classList.add('hidden');
+      }
+
+      document.getElementById('feedback-area').classList.add('hidden');
+
+      const choicesContainer = document.getElementById('choices-container');
+      choicesContainer.innerHTML = '';
+      const labels = ['ア', 'イ', 'ウ', 'エ'];
+
+      q.choices.forEach((choiceText, idx) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'choice-btn w-full text-left py-2.5 sm:py-3 px-3.5 sm:px-4 rounded-2xl bg-cyan-50 hover:bg-white border-2 border-cyan-400 hover:border-amber-400 transition-all flex items-center gap-3 shadow-[0_4px_14px_rgba(0,0,0,0.65)] active:scale-[0.99]';
+        btn.innerHTML = `
+          <span class="shrink-0 w-7 h-7 rounded-full bg-slate-900 border border-cyan-400/60 text-cyan-300 font-black text-xs flex items-center justify-center shadow-sm">${labels[idx]}</span>
+          <span class="text-xs sm:text-sm font-extrabold text-slate-950 leading-snug">${escapeHtml(choiceText)}</span>
+        `;
+        btn.addEventListener('click', () => {
+          if (!state.isAnswered) {
+            handleAnswer(idx, false);
+          }
+        });
+        choicesContainer.appendChild(btn);
+      });
+
+      startTimer();
+    }
+
+    function handleAnswer(selectedIndex, isTimeout) {
+      if (state.isAnswered) return;
+      state.isAnswered = true;
+      stopTimer();
+
+      const q = state.quizQuestions[state.currentIndex];
+      const isCorrect = !isTimeout && selectedIndex === q.answer;
+      let earnedPoints = 0;
+      let bonusText = '';
+
+      if (isCorrect) {
+        sound.playCorrect();
+        state.streak += 1;
+        if (state.streak > state.maxStreak) {
+          state.maxStreak = state.streak;
+        }
+        const basePt = 100;
+        const streakBonus = Math.min(50, state.streak * 10);
+        const timeBonus = state.hasTimer ? Math.round((state.timeLeft / state.maxTime) * 30) : 20;
+        earnedPoints = basePt + streakBonus + timeBonus;
+        state.score += earnedPoints;
+        bonusText = `BASE 100 + STREAK +${streakBonus} + SPEED +${timeBonus}`;
+      } else {
+        sound.playWrong();
+        state.streak = 0;
+      }
+
+      document.getElementById('quiz-streak').textContent = `${state.streak} 連続`;
+      document.getElementById('quiz-score').textContent = `SCORE ${state.score}`;
+
+      state.userAnswers.push({
+        question: q,
+        selectedIndex,
+        isCorrect,
+        isTimeout,
+        earnedPoints
+      });
+
+      const buttons = document.querySelectorAll('.choice-btn');
+      buttons.forEach((btn, idx) => {
+        btn.disabled = true;
+        btn.classList.remove('hover:bg-white', 'hover:border-amber-400', 'bg-cyan-50', 'border-cyan-400');
+
+        if (idx === q.answer) {
+          btn.classList.add('border-white', 'bg-emerald-400', 'text-slate-950', 'shadow-[0_0_20px_rgba(16,185,129,0.65)]');
+          btn.querySelector('span:first-child').className = 'shrink-0 w-7 h-7 rounded-full bg-slate-950 text-emerald-300 font-black text-xs flex items-center justify-center';
+        } else if (idx === selectedIndex && !isCorrect) {
+          btn.classList.add('border-white', 'bg-rose-500', 'text-white', 'shadow-[0_0_16px_rgba(244,63,94,0.55)]');
+          btn.querySelector('span:first-child').className = 'shrink-0 w-7 h-7 rounded-full bg-slate-950 text-rose-300 font-black text-xs flex items-center justify-center';
+          btn.querySelector('span:last-child').classList.remove('text-slate-950');
+          btn.querySelector('span:last-child').classList.add('text-white');
+        } else {
+          btn.classList.add('bg-slate-200', 'border-slate-400', 'opacity-40');
+        }
+      });
+
+      const feedbackArea = document.getElementById('feedback-area');
+      const feedbackTitle = document.getElementById('feedback-title');
+      const feedbackBonus = document.getElementById('feedback-bonus-detail');
+
+      feedbackArea.classList.remove('hidden', 'border-emerald-500', 'border-rose-500');
+      if (isCorrect) {
+        feedbackArea.classList.add('border-emerald-500');
+        feedbackTitle.className = 'text-sm sm:text-base font-extrabold flex items-center gap-2 text-emerald-700';
+        feedbackTitle.innerHTML = `<span>〇 正解！</span><span class="font-mono-tech text-xs sm:text-sm bg-emerald-100 border border-emerald-500 text-emerald-900 px-2 py-0.5 rounded-lg">+${earnedPoints} pt</span>`;
+        feedbackBonus.textContent = bonusText;
+      } else {
+        feedbackArea.classList.add('border-rose-500');
+        feedbackTitle.className = 'text-sm sm:text-base font-extrabold flex items-center gap-2 text-rose-700';
+        feedbackTitle.innerHTML = isTimeout ? `<span>⏱ 時間切れ！</span>` : `<span>✕ 不正解...</span>`;
+        feedbackBonus.textContent = '';
+      }
+
+      document.getElementById('feedback-explanation').textContent = q.exp;
+
+      const isLast = state.currentIndex === state.quizQuestions.length - 1;
+      document.getElementById('next-question-btn-text').textContent = isLast ? '結果レポートを見る' : '次の問題へ';
+    }
+
+    function nextQuestion() {
+      sound.playClick();
+      if (state.currentIndex < state.quizQuestions.length - 1) {
+        state.currentIndex += 1;
+        renderQuestion();
+      } else {
+        showResultScreen();
+      }
+    }
+
+    // =========================================================================
+    // 8. 画面4（リザルト画面）ロジック
+    // =========================================================================
+    function showResultScreen() {
+      sound.playFanfare();
+      showScreen('result');
+
+      const total = state.userAnswers.length;
+      const correctCount = state.userAnswers.filter(a => a.isCorrect).length;
+      const accuracyPct = Math.round((correctCount / total) * 100);
+
+      let rank = 'D';
+      let comment = '基礎からもう一度復習してリベンジしよう！';
+      let badgeClasses = 'bg-slate-900 border-slate-600 text-slate-300';
+
+      if (accuracyPct >= 90) {
+        rank = 'S';
+        comment = '圧巻のマスターレベル！本番でも高得点が狙えます！';
+        badgeClasses = 'bg-gradient-to-br from-amber-300 via-yellow-400 to-amber-500 border-amber-200 text-slate-950 shadow-[0_0_30px_rgba(251,191,36,0.45)]';
+      } else if (accuracyPct >= 75) {
+        rank = 'A';
+        comment = '素晴らしい成績！間違えた問題を復習してSランクを目指そう！';
+        badgeClasses = 'bg-gradient-to-br from-cyan-400 to-blue-600 border-cyan-200 text-slate-950 shadow-[0_0_25px_rgba(34,211,238,0.4)]';
+      } else if (accuracyPct >= 60) {
+        rank = 'B';
+        comment = '合格ライン到達！解説を読んで知識を盤石にしよう！';
+        badgeClasses = 'bg-gradient-to-br from-emerald-400 to-teal-600 border-emerald-200 text-slate-950 shadow-[0_0_25px_rgba(16,185,129,0.35)]';
+      } else if (accuracyPct >= 40) {
+        rank = 'C';
+        comment = 'あと一歩！苦手分野の解説をしっかり確認しよう！';
+        badgeClasses = 'bg-gradient-to-br from-sky-500 to-indigo-600 border-sky-300 text-white';
+      }
+
+      const rankBadge = document.getElementById('result-rank-badge');
+      rankBadge.className = `w-16 h-16 sm:w-20 sm:h-20 shrink-0 rounded-2xl flex flex-col items-center justify-center border-2 ${badgeClasses}`;
+      document.getElementById('result-rank-letter').textContent = rank;
+      document.getElementById('result-rank-comment').textContent = comment;
+
+      document.getElementById('result-total-score').textContent = state.score;
+      document.getElementById('result-accuracy').textContent = `${correctCount}/${total} (${accuracyPct}%)`;
+      document.getElementById('result-max-streak').textContent = state.maxStreak;
+
+      const wrongItems = state.userAnswers.filter(a => !a.isCorrect);
+      const wrongWrapper = document.getElementById('review-wrong-wrapper');
+      if (wrongItems.length > 0) {
+        wrongWrapper.classList.remove('hidden');
+        document.getElementById('review-wrong-btn-text').textContent = `間違えた問題だけ復習する（全${wrongItems.length}問）`;
+      } else {
+        wrongWrapper.classList.add('hidden');
+      }
+
+      const listEl = document.getElementById('result-list');
+      listEl.innerHTML = '';
+      state.userAnswers.forEach((item, idx) => {
+        const catObj = getCategoryObj(item.question.category);
+        const row = document.createElement('button');
+        row.type = 'button';
+        row.className = 'w-full text-left py-2.5 px-2.5 hover:bg-slate-800/60 transition-colors flex items-center gap-2.5 rounded-xl';
+        row.innerHTML = `
+          <span class="text-base shrink-0">${item.isCorrect ? '⭕' : '❌'}</span>
+          <div class="flex-1 min-w-0">
+            <div class="flex items-center gap-1.5 mb-0.5">
+              <span class="font-mono-tech text-[10px] font-bold text-slate-400">Q.${idx + 1}</span>
+              <span class="text-[10px] font-bold text-cyan-300 bg-cyan-950 border border-cyan-500/30 px-1.5 py-0.2 rounded">${catObj.name}</span>
+            </div>
+            <p class="text-xs font-bold text-slate-200 truncate">${escapeHtml(item.question.q)}</p>
+          </div>
+          <span class="text-cyan-400 text-xs font-bold shrink-0">解説 ➔</span>
+        `;
+        row.addEventListener('click', () => {
+          sound.playClick();
+          openReview('all', idx);
+        });
+        listEl.appendChild(row);
+      });
+    }
+
+    // =========================================================================
+    // 9. 画面5（解答解説・復習画面）ロジック
+    // =========================================================================
+    function openReview(mode, startIndex = 0) {
+      state.reviewMode = mode;
+      if (mode === 'wrong') {
+        state.reviewList = state.userAnswers.filter(a => !a.isCorrect);
+      } else {
+        state.reviewList = state.userAnswers;
+      }
+      state.reviewIndex = startIndex;
+      showScreen('review');
+      renderReviewItem();
+    }
+
+    function renderReviewItem() {
+      const item = state.reviewList[state.reviewIndex];
+      const q = item.question;
+      const catObj = getCategoryObj(q.category);
+      const total = state.reviewList.length;
+
+      const titlePrefix = state.reviewMode === 'wrong' ? '間違えた問題' : '解答解説';
+      document.getElementById('review-header-title').textContent = `${titlePrefix} ${state.reviewIndex + 1} / ${total}`;
+      document.getElementById('review-tag').textContent = `#${q.difficulty} / ${catObj.name}`;
+      document.getElementById('review-question-text').textContent = q.q;
+
+      const codeWrapper = document.getElementById('review-code-wrapper');
+      const codeEl = document.getElementById('review-code');
+      if (q.code) {
+        codeEl.textContent = q.code;
+        codeWrapper.classList.remove('hidden');
+      } else {
+        codeWrapper.classList.add('hidden');
+      }
+
+      const choicesList = document.getElementById('review-choices-list');
+      choicesList.innerHTML = '';
+      const labels = ['ア', 'イ', 'ウ', 'エ'];
+      q.choices.forEach((choiceText, idx) => {
+        const isCorrectChoice = idx === q.answer;
+        const isUserChoice = idx === item.selectedIndex;
+
+        let styleClass = 'border-cyan-400 bg-cyan-50 text-slate-950 font-semibold';
+        let badgeClass = 'bg-slate-900 text-cyan-300';
+        if (isCorrectChoice) {
+          styleClass = 'border-emerald-500 bg-emerald-100 text-emerald-950 font-extrabold';
+          badgeClass = 'bg-emerald-600 text-white';
+        } else if (isUserChoice && !item.isCorrect) {
+          styleClass = 'border-rose-500 bg-rose-100 text-rose-950 font-extrabold';
+          badgeClass = 'bg-rose-600 text-white';
+        }
+
+        const div = document.createElement('div');
+        div.className = `p-2.5 rounded-xl border-2 text-xs flex items-start gap-2 ${styleClass}`;
+        div.innerHTML = `
+          <span class="shrink-0 w-5 h-5 rounded-md font-extrabold text-[11px] flex items-center justify-center ${badgeClass}">${labels[idx]}</span>
+          <span class="leading-snug pt-0.5">${escapeHtml(choiceText)}</span>
+        `;
+        choicesList.appendChild(div);
+      });
+
+      const userBox = document.getElementById('review-user-box');
+      const userLabel = document.getElementById('review-user-label');
+      const userAnswerEl = document.getElementById('review-user-answer');
+
+      if (item.isCorrect) {
+        userBox.className = 'p-2.5 rounded-xl border-2 border-emerald-500 bg-emerald-100 text-emerald-950';
+        userLabel.className = 'text-[10px] font-extrabold text-emerald-800 mb-0.5';
+        userLabel.textContent = '⭕ あなたの解答';
+        userAnswerEl.textContent = q.choices[item.selectedIndex];
+        userAnswerEl.className = 'text-xs font-extrabold text-slate-950';
+      } else {
+        userBox.className = 'p-2.5 rounded-xl border-2 border-rose-500 bg-rose-100 text-rose-950';
+        userLabel.className = 'text-[10px] font-extrabold text-rose-800 mb-0.5';
+        userLabel.textContent = item.isTimeout ? '⏱ あなたの解答（時間切れ）' : '❌ あなたの解答';
+        userAnswerEl.textContent = item.isTimeout ? '未解答（時間切れ）' : q.choices[item.selectedIndex];
+        userAnswerEl.className = 'text-xs font-extrabold text-slate-950';
+      }
+
+      document.getElementById('review-correct-answer').textContent = q.choices[q.answer];
+      document.getElementById('review-explanation').textContent = q.exp;
+
+      document.getElementById('review-prev-btn').disabled = state.reviewIndex === 0;
+      document.getElementById('review-next-btn').disabled = state.reviewIndex === total - 1;
+    }
+
+    // =========================================================================
+    // 10. イベントリスナー登録
+    // =========================================================================
+    document.addEventListener('DOMContentLoaded', () => {
+      renderHomeSelections();
+      window.addEventListener('resize', renderHomeSelections);
+
+      const soundBtn = document.getElementById('sound-toggle-btn');
+      soundBtn.addEventListener('click', () => {
+        sound.enabled = !sound.enabled;
+        document.getElementById('sound-icon').textContent = sound.enabled ? '🔊' : '🔇';
+        document.getElementById('sound-label').textContent = sound.enabled ? 'SFX:ON' : 'SFX:OFF';
+        if (sound.enabled) sound.playClick();
+      });
+
+      const goHome = () => {
+        sound.playClick();
+        showScreen('home');
+      };
+      document.getElementById('header-home-logo').addEventListener('click', goHome);
+      document.getElementById('header-home-btn').addEventListener('click', goHome);
+      document.getElementById('result-home-btn').addEventListener('click', goHome);
+
+      // 画面2 -> 画面1
+      document.getElementById('back-to-home-btn').addEventListener('click', () => {
+        sound.playClick();
+        showScreen('home');
+      });
+
+      // 画面2 -> 画面3（クイズスタート）
+      document.getElementById('start-quiz-btn').addEventListener('click', () => {
+        sound.playClick();
+        startQuiz();
+      });
+
+      document.getElementById('next-question-btn').addEventListener('click', nextQuestion);
+
+      document.getElementById('retry-same-btn').addEventListener('click', () => {
+        sound.playClick();
+        startQuiz();
+      });
+
+      document.getElementById('back-to-settings-btn').addEventListener('click', () => {
+        sound.playClick();
+        renderSettingsScreen();
+        showScreen('settings');
+      });
+
+      document.getElementById('review-wrong-btn').addEventListener('click', () => {
+        sound.playClick();
+        openReview('wrong', 0);
+      });
+
+      document.getElementById('back-to-result-btn').addEventListener('click', () => {
+        sound.playClick();
+        showScreen('result');
+      });
+
+      document.getElementById('review-prev-btn').addEventListener('click', () => {
+        if (state.reviewIndex > 0) {
+          sound.playClick();
+          state.reviewIndex -= 1;
+          renderReviewItem();
+        }
+      });
+
+      document.getElementById('review-next-btn').addEventListener('click', () => {
+        if (state.reviewIndex < state.reviewList.length - 1) {
+          sound.playClick();
+          state.reviewIndex += 1;
+          renderReviewItem();
+        }
+      });
+    });
+  </script>
+</body>
+</html>
